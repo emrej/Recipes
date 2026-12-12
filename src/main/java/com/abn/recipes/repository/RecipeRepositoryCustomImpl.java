@@ -48,7 +48,7 @@ public class RecipeRepositoryCustomImpl implements RecipeRepositoryCustom {
             ));
         }
         if (numberOfServings != null && numberOfServings > 0) {
-            predicates.add(criteriaBuilder.lessThanOrEqualTo(recipe.get("numberOfServings"), numberOfServings));
+            predicates.add(criteriaBuilder.greaterThanOrEqualTo(recipe.get("numberOfServings"), numberOfServings));
         }
         if (vegetarian != null) {
             predicates.add(criteriaBuilder.equal(recipe.get("vegetarian"), vegetarian));
