@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-recipe-tables
+      author: recipes
+      changes:
+        - createTable:
+            tableName: recipe
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: instructions
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: number_of_servings
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: vegetarian
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: recipe_ingredient
+            columns:
+              - column:
+                  name: recipe_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    foreignKeyName: fk_recipe_ingredient_recipe
+                    references: recipe(id)
+                    deleteCascade: true
+              - column:
+                  name: ingredient_order
+                  type: int
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+              - column:
+                  name: ingredient
+                  type: varchar(1000)
+                  constraints:
+                    nullable: false

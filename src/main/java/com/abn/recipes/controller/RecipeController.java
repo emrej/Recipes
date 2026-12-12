@@ -1,0 +1,39 @@
+package com.abn.recipes.controller;
+
+import com.abn.recipes.controller.dto.RecipeResponse;
+import com.abn.recipes.controller.dto.SearchRequest;
+import com.abn.recipes.service.RecipeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.MediaType;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@Validated
+@RestController
+@RequestMapping("/api/recipes")
+@Tag(name = "Recipes", description = "Adding, updating, removing and fetching recipes")
+public class RecipeController {
+
+    private final RecipeService recipeService;
+
+    RecipeController(RecipeService recipeService) {
+        this.recipeService = recipeService;
+    }
+
+    @PostMapping(value = "/search", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            summary = "Filters and searches in recipes",
+            description = "Returns filtered recipes according to attributes and allows for detailed searching in instructions"
+    )
+    public List<RecipeResponse> searchRecipes(@RequestBody SearchRequest searchRequest) {
+        return recipeService.searchRecipes(searchRequest);
+    }
+
+
+}

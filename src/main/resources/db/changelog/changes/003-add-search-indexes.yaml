@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-search-indexes
+      author: recipes
+      changes:
+        - createIndex:
+            indexName: idx_recipe_vegetarian
+            tableName: recipe
+            columns:
+              - column:
+                  name: vegetarian
+        - createIndex:
+            indexName: idx_recipe_number_of_servings
+            tableName: recipe
+            columns:
+              - column:
+                  name: number_of_servings
+        - createIndex:
+            indexName: idx_recipe_instructions
+            tableName: recipe
+            columns:
+              - column:
+                  name: instructions
+        - createIndex:
+            indexName: idx_recipe_ingredient_ingredient
+            tableName: recipe_ingredient
+            columns:
+              - column:
+                  name: ingredient
