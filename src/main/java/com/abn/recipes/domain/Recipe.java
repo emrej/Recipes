@@ -1,4 +1,4 @@
-package com.abn.recipes.controller.domain;
+package com.abn.recipes.domain;
 
 import jakarta.persistence.*;
 import lombok.*;

@@ -1,6 +1,6 @@
 package com.abn.recipes.repository;
 
-import com.abn.recipes.controller.domain.Recipe;
+import com.abn.recipes.domain.Recipe;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -24,7 +24,8 @@ public class RecipeRepositoryCustomImpl implements RecipeRepositoryCustom {
     }
 
     @Override
-    public List<Recipe> searchRecipe(List<String> ingredients,
+    public List<Recipe> searchRecipe(List<String> inclusiveIngredients,
+                                     List<String> exclusiveIngredients,
                                      String instructions,
                                      Integer numberOfServings,
                                      Boolean vegetarian) {
@@ -33,12 +34,20 @@ public class RecipeRepositoryCustomImpl implements RecipeRepositoryCustom {
         Root<Recipe> recipe = query.from(Recipe.class);
         List<Predicate> predicates = new ArrayList<>();
 
-        if (ingredients != null) {
-            for (String ingredient : ingredients) {
+        if (inclusiveIngredients != null) {
+            for (String ingredient : inclusiveIngredients) {
                 if (ingredient == null || ingredient.isBlank()) {
                     continue;
                 }
                 predicates.add(ingredientContainedIn(query, criteriaBuilder, recipe, ingredient));
+            }
+        }
+        if (exclusiveIngredients != null) {
+            for (String ingredient : exclusiveIngredients) {
+                if (ingredient == null || ingredient.isBlank()) {
+                    continue;
+                }
+                predicates.add(criteriaBuilder.not(ingredientContainedIn(query, criteriaBuilder, recipe, ingredient)));
             }
         }
         if (instructions != null && !instructions.isBlank()) {
@@ -71,7 +80,7 @@ public class RecipeRepositoryCustomImpl implements RecipeRepositoryCustom {
         matchingIngredient.select(recipeWithIngredient.get("id"));
         matchingIngredient.where(
                 criteriaBuilder.equal(recipeWithIngredient.get("id"), recipe.get("id")),
-                criteriaBuilder.like(criteriaBuilder.lower(storedIngredient), containsPattern(ingredient), '\\')
+                criteriaBuilder.equal(criteriaBuilder.lower(storedIngredient), ingredient.toLowerCase(Locale.ROOT))
         );
         return criteriaBuilder.exists(matchingIngredient);
     }

@@ -1,7 +1,7 @@
 package com.abn.recipes.controller;
 
-import com.abn.recipes.controller.dto.RecipeResponse;
-import com.abn.recipes.controller.dto.RecipeSearchRequest;
+import com.abn.recipes.dto.RecipeResponse;
+import com.abn.recipes.dto.RecipeSearchRequest;
 import com.abn.recipes.service.RecipeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -40,7 +41,8 @@ class RecipeControllerSearchBindingTest {
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
-                                  "ingredients": ["garlic", "basil"],
+                                  "inclusiveIngredients": ["garlic", "basil"],
+                                  "exclusiveIngredients": ["beef", "chicken breast"],
                                   "instructionSearchText": "pasta",
                                   "numberOfServings": 4,
                                   "vegetarian": true
@@ -57,9 +59,30 @@ class RecipeControllerSearchBindingTest {
         var captor = org.mockito.ArgumentCaptor.forClass(RecipeSearchRequest.class);
         verify(recipeService).searchRecipes(captor.capture());
         RecipeSearchRequest request = captor.getValue();
-        assertEquals(List.of("garlic", "basil"), request.getIngredients());
+        assertEquals(List.of("garlic", "basil"), request.getInclusiveIngredients());
+        assertEquals(List.of("beef", "chicken breast"), request.getExclusiveIngredients());
         assertEquals("pasta", request.getInstructionSearchText());
         assertEquals(4, request.getNumberOfServings());
         assertEquals(true, request.getVegetarian());
+    }
+
+    @Test
+    void bindsSearchJsonBodyWithoutIngredientLists() throws Exception {
+        when(recipeService.searchRecipes(any())).thenReturn(List.of());
+
+        mockMvc.perform(post("/api/recipes/search")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "instructionSearchText": "pasta"
+                                }
+                                """))
+                .andExpect(status().isOk());
+
+        var captor = org.mockito.ArgumentCaptor.forClass(RecipeSearchRequest.class);
+        verify(recipeService).searchRecipes(captor.capture());
+        RecipeSearchRequest request = captor.getValue();
+        assertNull(request.getInclusiveIngredients());
+        assertNull(request.getExclusiveIngredients());
     }
 }

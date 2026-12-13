@@ -1,4 +1,4 @@
-package com.abn.recipes.controller.dto;
+package com.abn.recipes.dto;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,7 +11,8 @@ import java.util.List;
 @Setter
 public class RecipeSearchRequest {
 
-    private List<String> ingredients;
+    private List<String> inclusiveIngredients;
+    private List<String> exclusiveIngredients;
     private String instructionSearchText;
     private Integer numberOfServings;
     private Boolean vegetarian;

@@ -1,6 +1,6 @@
 package com.abn.recipes.repository;
 
-import com.abn.recipes.controller.domain.Recipe;
+import com.abn.recipes.domain.Recipe;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

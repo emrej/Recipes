@@ -1,11 +1,14 @@
 package com.abn.recipes.service;
 
-import com.abn.recipes.controller.domain.Recipe;
-import com.abn.recipes.controller.dto.*;
+import com.abn.recipes.domain.Recipe;
+import com.abn.recipes.dto.RecipeAddRequest;
+import com.abn.recipes.dto.RecipeResponse;
+import com.abn.recipes.dto.RecipeSearchRequest;
+import com.abn.recipes.dto.RecipeUpdateRequest;
 import com.abn.recipes.exception.RecipeNotFoundException;
 import com.abn.recipes.repository.RecipeRepository;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -26,10 +29,13 @@ public class RecipeService {
 
     @Transactional(readOnly = true)
     public List<RecipeResponse> searchRecipes(RecipeSearchRequest recipeSearchRequest) {
-        List<Recipe> recipes = recipeRepository.searchRecipe(recipeSearchRequest.getIngredients(),
+        List<Recipe> recipes = recipeRepository.searchRecipe(
+                recipeSearchRequest.getInclusiveIngredients(),
+                recipeSearchRequest.getExclusiveIngredients(),
                 recipeSearchRequest.getInstructionSearchText(),
                 recipeSearchRequest.getNumberOfServings(),
-                recipeSearchRequest.getVegetarian());
+                recipeSearchRequest.getVegetarian()
+        );
 
         return recipes.stream()
                 .map(RecipeResponse::from)

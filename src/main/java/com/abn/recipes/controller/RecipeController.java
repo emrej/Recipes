@@ -1,6 +1,9 @@
 package com.abn.recipes.controller;
 
-import com.abn.recipes.controller.dto.*;
+import com.abn.recipes.dto.RecipeAddRequest;
+import com.abn.recipes.dto.RecipeResponse;
+import com.abn.recipes.dto.RecipeSearchRequest;
+import com.abn.recipes.dto.RecipeUpdateRequest;
 import com.abn.recipes.service.RecipeService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;

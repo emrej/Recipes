@@ -1,4 +1,4 @@
-package com.abn.recipes.controller.dto;
+package com.abn.recipes.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

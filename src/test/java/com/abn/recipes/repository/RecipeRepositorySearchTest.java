@@ -1,6 +1,6 @@
 package com.abn.recipes.repository;
 
-import com.abn.recipes.controller.domain.Recipe;
+import com.abn.recipes.domain.Recipe;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,10 +23,60 @@ class RecipeRepositorySearchTest {
 
     @Test
     void searchMatchesEachIngredientInsideTheCollection() {
-        assertEquals(List.of(1L, 2L), idsOf(recipeRepository.searchRecipe(List.of("Garlic"), null, null, null)));
-        assertEquals(List.of(1L, 3L), idsOf(recipeRepository.searchRecipe(List.of("tomato"), null, null, null)));
-        assertEquals(List.of(1L), idsOf(recipeRepository.searchRecipe(List.of("garlic", "basil"), null, null, null)));
-        assertEquals(List.of(), idsOf(recipeRepository.searchRecipe(List.of("garlic", "beef"), null, null, null)));
+        assertEquals(List.of(1L, 2L), idsOf(recipeRepository.searchRecipe(List.of("Garlic"), null, null, null, null)));
+        assertEquals(List.of(3L), idsOf(recipeRepository.searchRecipe(List.of("tomato"), null, null, null, null)));
+        assertEquals(List.of(1L), idsOf(recipeRepository.searchRecipe(List.of("garlic", "basil"), null, null, null, null)));
+        assertEquals(List.of(), idsOf(recipeRepository.searchRecipe(List.of("garlic", "beef"), null, null, null, null)));
+    }
+
+    @Test
+    void inclusiveIngredientMatchesTheWholeValueInsteadOfAPartOfIt() {
+        assertEquals(List.of(1L), idsOf(recipeRepository.searchRecipe(List.of("cherry tomatoes"), null, null, null, null)));
+        assertEquals(List.of(), idsOf(recipeRepository.searchRecipe(List.of("cherry"), null, null, null, null)));
+        assertEquals(List.of(), idsOf(recipeRepository.searchRecipe(List.of("garl"), null, null, null, null)));
+        assertEquals(List.of(), idsOf(recipeRepository.searchRecipe(List.of("olive"), null, null, null, null)));
+    }
+
+    @Test
+    void exclusiveIngredientRemovesRecipesContainingIt() {
+        assertEquals(List.of(3L, 4L, 5L), idsOf(recipeRepository.searchRecipe(null, List.of("garlic"), null, null, null)));
+        assertEquals(List.of(1L, 2L, 3L), idsOf(recipeRepository.searchRecipe(null, List.of("onion"), null, null, null)));
+    }
+
+    @Test
+    void exclusiveIngredientIsCaseInsensitiveAndMatchesTheWholeValue() {
+        assertEquals(List.of(3L, 4L, 5L), idsOf(recipeRepository.searchRecipe(null, List.of("GARLIC"), null, null, null)));
+        assertEquals(List.of(1L, 2L, 3L, 4L, 5L), idsOf(recipeRepository.searchRecipe(null, List.of("garl"), null, null, null)));
+    }
+
+    @Test
+    void everyExclusiveIngredientIsExcluded() {
+        assertEquals(List.of(3L, 5L), idsOf(recipeRepository.searchRecipe(null, List.of("garlic", "beef"), null, null, null)));
+    }
+
+    @Test
+    void unknownExclusiveIngredientKeepsEveryRecipe() {
+        assertEquals(List.of(1L, 2L, 3L, 4L, 5L), idsOf(recipeRepository.searchRecipe(null, List.of("saffron"), null, null, null)));
+    }
+
+    @Test
+    void inclusiveAndExclusiveIngredientsAreCombined() {
+        assertEquals(List.of(3L), idsOf(recipeRepository.searchRecipe(List.of("olive oil"), List.of("garlic"), null, null, null)));
+        assertEquals(List.of(), idsOf(recipeRepository.searchRecipe(List.of("garlic"), List.of("garlic"), null, null, null)));
+    }
+
+    @Test
+    void exclusiveIngredientsAreCombinedWithTheOtherFilters() {
+        assertEquals(List.of(2L), idsOf(recipeRepository.searchRecipe(null, List.of("beef"), null, null, false)));
+        assertEquals(List.of(5L), idsOf(recipeRepository.searchRecipe(null, List.of("garlic"), "stock", 3, true)));
+    }
+
+    @Test
+    void blankExclusiveIngredientDoesNotFilter() {
+        assertEquals(
+                List.of(2L, 4L),
+                idsOf(recipeRepository.searchRecipe(null, List.of("  "), null, null, false))
+        );
     }
 
     @Test
@@ -53,7 +103,7 @@ class RecipeRepositorySearchTest {
     void blankIngredientListDoesNotFilter() {
         assertEquals(
                 List.of(2L, 4L),
-                idsOf(recipeRepository.searchRecipe(List.of("  "), null, null, false))
+                idsOf(recipeRepository.searchRecipe(List.of("  "), null, null, null, false))
         );
     }
 

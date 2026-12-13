@@ -1,6 +1,6 @@
-package com.abn.recipes.controller.dto;
+package com.abn.recipes.dto;
 
-import com.abn.recipes.controller.domain.Recipe;
+import com.abn.recipes.domain.Recipe;
 
 import java.util.List;
 

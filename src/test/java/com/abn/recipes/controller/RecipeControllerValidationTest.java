@@ -1,6 +1,6 @@
 package com.abn.recipes.controller;
 
-import com.abn.recipes.controller.dto.RecipeResponse;
+import com.abn.recipes.dto.RecipeResponse;
 import com.abn.recipes.service.RecipeService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
