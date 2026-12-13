@@ -3,6 +3,7 @@ package com.abn.recipes.controller;
 import com.abn.recipes.controller.dto.*;
 import com.abn.recipes.service.RecipeService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +48,7 @@ public class RecipeController {
             summary = "Adds a new recipe in recipes",
             description = "Adds a new recipe in recipes"
     )
-    public ResponseEntity<RecipeResponse> addRecipe(@RequestBody RecipeAddRequest recipeAddRequest) {
+    public ResponseEntity<RecipeResponse> addRecipe(@Valid @RequestBody RecipeAddRequest recipeAddRequest) {
         RecipeResponse recipeResponse = recipeService.addRecipe(recipeAddRequest);
         return ResponseEntity.ok(recipeResponse);
     }
@@ -57,7 +58,7 @@ public class RecipeController {
             summary = "Updates an existing recipe in recipes",
             description = "Updates an existing recipe in recipes"
     )
-    public ResponseEntity<RecipeResponse> updateRecipe(@RequestBody RecipeUpdateRequest recipeUpdateRequest) {
+    public ResponseEntity<RecipeResponse> updateRecipe(@Valid @RequestBody RecipeUpdateRequest recipeUpdateRequest) {
         RecipeResponse recipeResponse = recipeService.updateRecipe(recipeUpdateRequest);
         return ResponseEntity.ok(recipeResponse);
     }

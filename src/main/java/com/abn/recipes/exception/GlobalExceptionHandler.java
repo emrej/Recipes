@@ -1,52 +1,63 @@
 package com.abn.recipes.exception;
 
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(RecipeNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(RecipeNotFoundException ex) {
+    public ProblemDetail handleNotFound(RecipeNotFoundException ex) {
         String message = ex.getMessage() != null ? ex.getMessage() : "Recipe not found";
-        ErrorResponse error = ErrorResponse.builder(ex, HttpStatus.NOT_FOUND, message).build();
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, message);
     }
 
     @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(NoSuchElementException ex) {
+    public ProblemDetail handleNotFound(NoSuchElementException ex) {
         String message = ex.getMessage() != null ? ex.getMessage() : "Not found";
-        ErrorResponse error = ErrorResponse.builder(ex, HttpStatus.NOT_FOUND, message).build();
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, message);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleBadRequest(IllegalArgumentException ex) {
+    public ProblemDetail handleBadRequest(IllegalArgumentException ex) {
         String message = ex.getMessage() != null ? ex.getMessage() : "Bad request";
-        ErrorResponse error = ErrorResponse.builder(ex, HttpStatus.BAD_REQUEST, message).build();
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, message);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
-        ErrorResponse error = ErrorResponse.builder(ex, HttpStatus.BAD_REQUEST, "Request body is missing or malformed").build();
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request body is missing or malformed");
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        ErrorResponse error = ErrorResponse.builder(ex, HttpStatus.BAD_REQUEST, "Invalid value for '" + ex.getName() + "'").build();
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid value for '" + ex.getName() + "'");
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleInvalidBody(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(fieldError -> fieldError.getField() + " " + fieldError.getDefaultMessage())
+                .sorted()
+                .collect(Collectors.joining(", "));
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, message.isEmpty() ? "Validation failed" : message);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
+        String message = ex.getConstraintViolations().stream()
+                .map(violation -> violation.getPropertyPath() + " " + violation.getMessage())
+                .sorted()
+                .collect(Collectors.joining(", "));
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, message.isEmpty() ? "Validation failed" : message);
     }
 }
-
-
-
-
