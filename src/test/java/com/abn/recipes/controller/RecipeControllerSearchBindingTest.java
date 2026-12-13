@@ -1,7 +1,7 @@
 package com.abn.recipes.controller;
 
 import com.abn.recipes.controller.dto.RecipeResponse;
-import com.abn.recipes.controller.dto.SearchRequest;
+import com.abn.recipes.controller.dto.RecipeSearchRequest;
 import com.abn.recipes.service.RecipeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +33,7 @@ class RecipeControllerSearchBindingTest {
     @Test
     void bindsSearchJsonBody() throws Exception {
         when(recipeService.searchRecipes(any())).thenReturn(List.of(
-                new RecipeResponse(List.of("garlic", "basil"), "Cook pasta", 4, true)
+                new RecipeResponse(1L, List.of("garlic", "basil"), "Cook pasta", 4, true)
         ));
 
         mockMvc.perform(post("/api/recipes/search")
@@ -54,9 +54,9 @@ class RecipeControllerSearchBindingTest {
                 .andExpect(jsonPath("$[0].numberOfServings").value(4))
                 .andExpect(jsonPath("$[0].vegetarian").value(true));
 
-        var captor = org.mockito.ArgumentCaptor.forClass(SearchRequest.class);
+        var captor = org.mockito.ArgumentCaptor.forClass(RecipeSearchRequest.class);
         verify(recipeService).searchRecipes(captor.capture());
-        SearchRequest request = captor.getValue();
+        RecipeSearchRequest request = captor.getValue();
         assertEquals(List.of("garlic", "basil"), request.getIngredients());
         assertEquals("pasta", request.getInstructionSearchText());
         assertEquals(4, request.getNumberOfServings());

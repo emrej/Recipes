@@ -9,11 +9,11 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 @Setter
-public class SearchRequest {
+public class RecipeAddRequest {
 
-    List<String> ingredients;
-    String instructionSearchText;
-    Integer numberOfServings;
-    Boolean vegetarian;
+    private List<String> ingredients;
+    private String instructions;
+    private Integer numberOfServings;
+    private Boolean vegetarian;
 
 }
