@@ -1,10 +1,7 @@
 package com.abn.recipes.service;
 
 import com.abn.recipes.controller.domain.Recipe;
-import com.abn.recipes.controller.dto.RecipeAddRequest;
-import com.abn.recipes.controller.dto.RecipeResponse;
-import com.abn.recipes.controller.dto.RecipeUpdateRequest;
-import com.abn.recipes.controller.dto.RecipeSearchRequest;
+import com.abn.recipes.controller.dto.*;
 import com.abn.recipes.exception.RecipeNotFoundException;
 import com.abn.recipes.repository.RecipeRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +16,12 @@ public class RecipeService {
 
     public RecipeService(RecipeRepository recipeRepository) {
         this.recipeRepository = recipeRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public RecipeResponse getRecipe(Long id) {
+        Recipe existingRecipe = recipeRepository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
+        return RecipeResponse.from(existingRecipe);
     }
 
     @Transactional(readOnly = true)
@@ -54,5 +57,11 @@ public class RecipeService {
 
         existingRecipe = recipeRepository.save(existingRecipe);
         return RecipeResponse.from(existingRecipe);
+    }
+
+    @Transactional
+    public void deleteRecipe(Long id) {
+        Recipe existingRecipe = recipeRepository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
+        recipeRepository.delete(existingRecipe);
     }
 }

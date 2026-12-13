@@ -1,9 +1,6 @@
 package com.abn.recipes.controller;
 
-import com.abn.recipes.controller.dto.RecipeAddRequest;
-import com.abn.recipes.controller.dto.RecipeResponse;
-import com.abn.recipes.controller.dto.RecipeUpdateRequest;
-import com.abn.recipes.controller.dto.RecipeSearchRequest;
+import com.abn.recipes.controller.dto.*;
 import com.abn.recipes.service.RecipeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +21,16 @@ public class RecipeController {
 
     RecipeController(RecipeService recipeService) {
         this.recipeService = recipeService;
+    }
+
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            summary = "Retrieves one recipe with id",
+            description = "Retrieves one recipe with id"
+    )
+    public ResponseEntity<RecipeResponse> getRecipe(@PathVariable Long id) {
+        RecipeResponse recipeResponse = recipeService.getRecipe(id);
+        return ResponseEntity.ok(recipeResponse);
     }
 
     @PostMapping(value = "/search", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -55,5 +62,14 @@ public class RecipeController {
         return ResponseEntity.ok(recipeResponse);
     }
 
+    @DeleteMapping(value = "/{id}")
+    @Operation(
+            summary = "Deletes an existing recipe in recipes",
+            description = "Deletes an existing recipe in recipes"
+    )
+    public ResponseEntity<RecipeResponse> deleteRecipe(@PathVariable Long id) {
+        recipeService.deleteRecipe(id);
+        return ResponseEntity.noContent().build();
+    }
 
 }
