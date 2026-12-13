@@ -7,10 +7,10 @@ import com.abn.recipes.dto.RecipeSearchRequest;
 import com.abn.recipes.dto.RecipeUpdateRequest;
 import com.abn.recipes.exception.RecipeNotFoundException;
 import com.abn.recipes.repository.RecipeRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class RecipeService {
@@ -28,18 +28,17 @@ public class RecipeService {
     }
 
     @Transactional(readOnly = true)
-    public List<RecipeResponse> searchRecipes(RecipeSearchRequest recipeSearchRequest) {
-        List<Recipe> recipes = recipeRepository.searchRecipe(
+    public Page<RecipeResponse> searchRecipes(RecipeSearchRequest recipeSearchRequest, Pageable pageable) {
+        Page<Recipe> recipes = recipeRepository.searchRecipe(
                 recipeSearchRequest.getInclusiveIngredients(),
                 recipeSearchRequest.getExclusiveIngredients(),
                 recipeSearchRequest.getInstructionSearchText(),
                 recipeSearchRequest.getNumberOfServings(),
-                recipeSearchRequest.getVegetarian()
+                recipeSearchRequest.getVegetarian(),
+                pageable
         );
 
-        return recipes.stream()
-                .map(RecipeResponse::from)
-                .toList();
+        return recipes.map(RecipeResponse::from);
     }
 
     @Transactional

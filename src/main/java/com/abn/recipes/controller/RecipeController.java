@@ -8,12 +8,13 @@ import com.abn.recipes.service.RecipeService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Validated
 @RestController
@@ -40,10 +41,12 @@ public class RecipeController {
     @PostMapping(value = "/search", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             summary = "Filters and searches in recipes",
-            description = "Returns filtered recipes according to attributes and allows for detailed searching in instructions"
+            description = "Returns filtered recipes according to attributes and allows for detailed searching in instructions. "
+                    + "Results are paged through the page, size and sort request parameters"
     )
-    public List<RecipeResponse> searchRecipes(@RequestBody RecipeSearchRequest recipeSearchRequest) {
-        return recipeService.searchRecipes(recipeSearchRequest);
+    public PagedModel<RecipeResponse> searchRecipes(@RequestBody RecipeSearchRequest recipeSearchRequest,
+                                                    @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        return new PagedModel<>(recipeService.searchRecipes(recipeSearchRequest, pageable));
     }
 
     @PostMapping(value = "/", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

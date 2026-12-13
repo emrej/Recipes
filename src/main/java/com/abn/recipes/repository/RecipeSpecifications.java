@@ -13,6 +13,8 @@ import java.util.Locale;
 
 public final class RecipeSpecifications {
 
+    private static final char ESCAPE_CHARACTER = '\\';
+
     private RecipeSpecifications() {
     }
 
@@ -71,7 +73,8 @@ public final class RecipeSpecifications {
         String pattern = containsPattern(instructions);
         return (root, _, criteriaBuilder) -> criteriaBuilder.like(
                 criteriaBuilder.lower(root.get(Recipe_.instructions)),
-                pattern
+                pattern,
+                ESCAPE_CHARACTER
         );
     }
 
