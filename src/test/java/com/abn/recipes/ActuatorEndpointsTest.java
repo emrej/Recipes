@@ -9,11 +9,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.http.MediaType.APPLICATION_JSON;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -40,9 +38,7 @@ class ActuatorEndpointsTest {
 
     @Test
     void publishesRequestDatabaseAndJvmMetricsToPrometheus() throws Exception {
-        mockMvc.perform(post("/api/recipes/search")
-                        .contentType(APPLICATION_JSON)
-                        .content("{}"))
+        mockMvc.perform(get("/api/recipes/search"))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/actuator/prometheus"))

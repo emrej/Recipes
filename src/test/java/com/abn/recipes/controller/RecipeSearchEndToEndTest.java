@@ -19,7 +19,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -36,20 +36,12 @@ class RecipeSearchEndToEndTest {
 
     @Test
     void searchReturnsRecipesMatchingTheVegetarianFlag() throws Exception {
-        search("""
-                {
-                  "vegetarian": true
-                }
-                """)
+        search("vegetarian", "true")
                 .andExpect(jsonPath("$.content[*].id", contains(1, 3, 5)))
                 .andExpect(jsonPath("$.content[*].vegetarian", everyItem(is(true))))
                 .andExpect(jsonPath("$.page.totalElements").value(3));
 
-        search("""
-                {
-                  "vegetarian": false
-                }
-                """)
+        search("vegetarian", "false")
                 .andExpect(jsonPath("$.content[*].id", contains(2, 4)))
                 .andExpect(jsonPath("$.content[*].vegetarian", everyItem(is(false))))
                 .andExpect(jsonPath("$.page.totalElements").value(2));
@@ -57,33 +49,43 @@ class RecipeSearchEndToEndTest {
 
     @Test
     void searchReturnsRecipesThatServeAtLeastTheRequestedNumber() throws Exception {
-        search("""
-                {
-                  "numberOfServings": 4
-                }
-                """)
+        search("numberOfServings", "4")
                 .andExpect(jsonPath("$.content[*].id", contains(1, 2, 4)))
                 .andExpect(jsonPath("$.content[*].numberOfServings", contains(4, 4, 6)))
                 .andExpect(jsonPath("$.page.totalElements").value(3));
     }
 
     @Test
+    void searchAppliesEveryInclusiveAndExclusiveIngredient() throws Exception {
+        search("inclusiveIngredients", "garlic", "inclusiveIngredients", "basil")
+                .andExpect(jsonPath("$.content[*].id", contains(1)))
+                .andExpect(jsonPath("$.page.totalElements").value(1));
+
+        search("exclusiveIngredients", "garlic", "exclusiveIngredients", "beef")
+                .andExpect(jsonPath("$.content[*].id", contains(3, 5)))
+                .andExpect(jsonPath("$.page.totalElements").value(2));
+
+        search(
+                "inclusiveIngredients", "olive oil",
+                "inclusiveIngredients", "tomato",
+                "exclusiveIngredients", "garlic",
+                "exclusiveIngredients", "beef"
+        )
+                .andExpect(jsonPath("$.content[*].id", contains(3)))
+                .andExpect(jsonPath("$.content[0].ingredients", hasItem("olive oil")))
+                .andExpect(jsonPath("$.content[0].ingredients", hasItem("tomato")))
+                .andExpect(jsonPath("$.page.totalElements").value(1));
+    }
+
+    @Test
     void searchIncludesOrExcludesRecipesByIngredient() throws Exception {
-        search("""
-                {
-                  "inclusiveIngredients": ["Garlic"]
-                }
-                """)
+        search("inclusiveIngredients", "Garlic")
                 .andExpect(jsonPath("$.content[*].id", contains(1, 2)))
                 .andExpect(jsonPath("$.content[0].ingredients", hasItem("garlic")))
                 .andExpect(jsonPath("$.content[1].ingredients", hasItem("garlic")))
                 .andExpect(jsonPath("$.page.totalElements").value(2));
 
-        search("""
-                {
-                  "exclusiveIngredients": ["Garlic"]
-                }
-                """)
+        search("exclusiveIngredients", "Garlic")
                 .andExpect(jsonPath("$.content[*].id", contains(3, 4, 5)))
                 .andExpect(jsonPath("$.content[*].ingredients", everyItem(not(hasItem("garlic")))))
                 .andExpect(jsonPath("$.page.totalElements").value(3));
@@ -91,11 +93,7 @@ class RecipeSearchEndToEndTest {
 
     @Test
     void searchReturnsAllVegetarianRecipes() throws Exception {
-        search("""
-                {
-                  "vegetarian": true
-                }
-                """)
+        search("vegetarian", "true")
                 .andExpect(jsonPath("$.content[*].id", contains(1, 3, 5)))
                 .andExpect(jsonPath("$.content[*].vegetarian", everyItem(is(true))))
                 .andExpect(jsonPath("$.page.totalElements").value(3));
@@ -108,12 +106,7 @@ class RecipeSearchEndToEndTest {
         Recipe sixServings = store(List.of("potatoes", "butter"), "Roast the potatoes until browned", 6, false);
         store(List.of("potatoes"), "Fry a small portion of potatoes", 2, true);
 
-        search("""
-                {
-                  "numberOfServings": 4,
-                  "inclusiveIngredients": ["potatoes"]
-                }
-                """)
+        search("numberOfServings", "4", "inclusiveIngredients", "potatoes")
                 .andExpect(jsonPath("$.content[*].id", contains(fourServings.getId().intValue(), sixServings.getId().intValue())))
                 .andExpect(jsonPath("$.content[*].ingredients", everyItem(hasItem("potatoes"))))
                 .andExpect(jsonPath("$.content[*].numberOfServings", contains(4, 6)))
@@ -127,12 +120,7 @@ class RecipeSearchEndToEndTest {
         store(List.of("salmon"), "Roast the salmon in the oven", 2, false);
         store(List.of("salmon"), "Poach the salmon gently", 2, false);
 
-        search("""
-                {
-                  "exclusiveIngredients": ["salmon"],
-                  "instructionSearchText": "oven"
-                }
-                """)
+        search("exclusiveIngredients", "salmon", "instructionSearchText", "oven")
                 .andExpect(jsonPath("$.content[*].id", contains(baked.getId().intValue())))
                 .andExpect(jsonPath("$.content[0].instructions", containsStringIgnoringCase("oven")))
                 .andExpect(jsonPath("$.content[0].ingredients", not(hasItem("salmon"))))
@@ -141,11 +129,7 @@ class RecipeSearchEndToEndTest {
 
     @Test
     void searchReturnsRecipesWhoseInstructionsContainTheText() throws Exception {
-        search("""
-                {
-                  "instructionSearchText": "Stock"
-                }
-                """)
+        search("instructionSearchText", "Stock")
                 .andExpect(jsonPath("$.content[*].id", contains(4, 5)))
                 .andExpect(jsonPath("$.content[0].instructions", containsStringIgnoringCase("stock")))
                 .andExpect(jsonPath("$.content[1].instructions", containsStringIgnoringCase("stock")))
@@ -161,11 +145,12 @@ class RecipeSearchEndToEndTest {
                 .build());
     }
 
-    private ResultActions search(String json) throws Exception {
-        return mockMvc.perform(post("/api/recipes/search")
-                        .contentType(APPLICATION_JSON)
-                        .param("sort", "id")
-                        .content(json))
+    private ResultActions search(String... nameAndValue) throws Exception {
+        var request = get("/api/recipes/search").param("sort", "id");
+        for (int index = 0; index < nameAndValue.length; index += 2) {
+            request.param(nameAndValue[index], nameAndValue[index + 1]);
+        }
+        return mockMvc.perform(request)
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(APPLICATION_JSON));
     }

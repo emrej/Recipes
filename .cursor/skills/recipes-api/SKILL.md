@@ -36,12 +36,12 @@ Base path `/api/recipes`. Declare `consumes` and `produces` as `application/json
 | Action | Mapping | Status | Body |
 | --- | --- | --- | --- |
 | Get | `GET /{id}` | 200 | `RecipeResponse` |
-| Search | `POST /search` | 200 | `PagedModel<RecipeResponse>` |
+| Search | `GET /search` | 200 | `PagedModel<RecipeResponse>` |
 | Add | `POST` on `/api/recipes` | 201 | `RecipeResponse` and `Location` ending in `/api/recipes/{id}` |
 | Update | `PATCH` on `/api/recipes` | 200 | `RecipeResponse` |
 | Delete | `DELETE /{id}` | 204 | empty `ResponseEntity<Void>` |
 
-Search takes `RecipeSearchRequest` as JSON plus `page`, `size`, and `sort`. Default pageable is `@PageableDefault(size = 20, sort = "id")`. Max page size is 100 in `application.yaml`. Return `new PagedModel<>(servicePage)`.
+Search takes `RecipeSearchRequest` from query parameters, plus `page`, `size`, and `sort`. Repeat `inclusiveIngredients` and `exclusiveIngredients` once per value. Default pageable is `@PageableDefault(size = 20, sort = "id")`. Max page size is 100 in `application.yaml`. Return `new PagedModel<>(servicePage)`.
 
 Update is a partial patch. `RecipeUpdateRequest` carries the id. Null fields stay unchanged. Apply them only through `mergeForPatch`.
 

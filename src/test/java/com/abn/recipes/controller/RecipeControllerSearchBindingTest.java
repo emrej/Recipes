@@ -20,9 +20,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,24 +43,19 @@ class RecipeControllerSearchBindingTest {
     private RecipeService recipeService;
 
     @Test
-    void bindsSearchJsonBody() throws Exception {
+    void bindsSearchQueryParameters() throws Exception {
         when(recipeService.searchRecipes(any(), any())).thenReturn(new PageImpl<>(
                 List.of(new RecipeResponse(1L, List.of("garlic", "basil"), "Cook pasta", 4, true, CREATED, MODIFIED)),
                 PageRequest.of(0, 20, Sort.by("id")),
                 1
         ));
 
-        mockMvc.perform(post("/api/recipes/search")
-                        .contentType(APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "inclusiveIngredients": ["garlic", "basil"],
-                                  "exclusiveIngredients": ["beef", "chicken breast"],
-                                  "instructionSearchText": "pasta",
-                                  "numberOfServings": 4,
-                                  "vegetarian": true
-                                }
-                                """))
+        mockMvc.perform(get("/api/recipes/search")
+                        .param("inclusiveIngredients", "garlic", "basil")
+                        .param("exclusiveIngredients", "beef", "chicken breast")
+                        .param("instructionSearchText", "pasta")
+                        .param("numberOfServings", "4")
+                        .param("vegetarian", "true"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(APPLICATION_JSON))
                 .andExpect(jsonPath("$.content[0].ingredients[0]").value("garlic"))
@@ -78,16 +75,11 @@ class RecipeControllerSearchBindingTest {
     }
 
     @Test
-    void bindsSearchJsonBodyWithoutIngredientLists() throws Exception {
+    void bindsSearchWithoutIngredientLists() throws Exception {
         when(recipeService.searchRecipes(any(), any())).thenReturn(emptyPage());
 
-        mockMvc.perform(post("/api/recipes/search")
-                        .contentType(APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "instructionSearchText": "pasta"
-                                }
-                                """))
+        mockMvc.perform(get("/api/recipes/search")
+                        .param("instructionSearchText", "pasta"))
                 .andExpect(status().isOk());
 
         var captor = ArgumentCaptor.forClass(RecipeSearchRequest.class);
@@ -101,12 +93,10 @@ class RecipeControllerSearchBindingTest {
     void bindsPagingRequestParameters() throws Exception {
         when(recipeService.searchRecipes(any(), any())).thenReturn(emptyPage());
 
-        mockMvc.perform(post("/api/recipes/search")
-                        .contentType(APPLICATION_JSON)
+        mockMvc.perform(get("/api/recipes/search")
                         .param("page", "1")
                         .param("size", "2")
-                        .param("sort", "numberOfServings,desc")
-                        .content("{}"))
+                        .param("sort", "numberOfServings,desc"))
                 .andExpect(status().isOk());
 
         Pageable pageable = capturedPageable();
@@ -119,10 +109,8 @@ class RecipeControllerSearchBindingTest {
     void capsThePageSizeAtTheConfiguredMaximum() throws Exception {
         when(recipeService.searchRecipes(any(), any())).thenReturn(emptyPage());
 
-        mockMvc.perform(post("/api/recipes/search")
-                        .contentType(APPLICATION_JSON)
-                        .param("size", "500")
-                        .content("{}"))
+        mockMvc.perform(get("/api/recipes/search")
+                        .param("size", "500"))
                 .andExpect(status().isOk());
 
         assertEquals(100, capturedPageable().getPageSize());
@@ -132,9 +120,7 @@ class RecipeControllerSearchBindingTest {
     void pagesByIdWithoutPagingRequestParameters() throws Exception {
         when(recipeService.searchRecipes(any(), any())).thenReturn(emptyPage());
 
-        mockMvc.perform(post("/api/recipes/search")
-                        .contentType(APPLICATION_JSON)
-                        .content("{}"))
+        mockMvc.perform(get("/api/recipes/search"))
                 .andExpect(status().isOk());
 
         Pageable pageable = capturedPageable();
@@ -151,17 +137,25 @@ class RecipeControllerSearchBindingTest {
                 5
         ));
 
-        mockMvc.perform(post("/api/recipes/search")
-                        .contentType(APPLICATION_JSON)
+        mockMvc.perform(get("/api/recipes/search")
                         .param("page", "1")
-                        .param("size", "2")
-                        .content("{}"))
+                        .param("size", "2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(3))
                 .andExpect(jsonPath("$.page.number").value(1))
                 .andExpect(jsonPath("$.page.size").value(2))
                 .andExpect(jsonPath("$.page.totalElements").value(5))
                 .andExpect(jsonPath("$.page.totalPages").value(3));
+    }
+
+    @Test
+    void rejectsASearchPostedAsJson() throws Exception {
+        mockMvc.perform(post("/api/recipes/search")
+                        .contentType(APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isMethodNotAllowed());
+
+        verify(recipeService, never()).searchRecipes(any(), any());
     }
 
     private Pageable capturedPageable() {

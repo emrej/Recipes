@@ -14,8 +14,10 @@ import org.springframework.data.web.PagedModel;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,13 +50,14 @@ public class RecipeController {
         return ResponseEntity.ok(recipeResponse);
     }
 
-    @PostMapping(value = "/search", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/search", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             summary = "Filters and searches in recipes",
-            description = "Returns filtered recipes according to attributes and allows for detailed searching in instructions. "
+            description = "Returns filtered recipes according to query parameters and allows for detailed searching in instructions. "
+                    + "Repeat inclusiveIngredients and exclusiveIngredients once per value. "
                     + "Results are paged through the page, size and sort request parameters"
     )
-    public PagedModel<RecipeResponse> searchRecipes(@RequestBody RecipeSearchRequest recipeSearchRequest,
+    public PagedModel<RecipeResponse> searchRecipes(@ParameterObject @ModelAttribute RecipeSearchRequest recipeSearchRequest,
                                                     @PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return new PagedModel<>(recipeService.searchRecipes(recipeSearchRequest, pageable));
     }
