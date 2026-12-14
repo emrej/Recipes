@@ -65,6 +65,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void keepsTheIllegalArgumentCauseOutOfTheResponseButLogsIt(CapturedOutput output) throws Exception {
+        when(recipeService.getRecipe(eq(1L)))
+                .thenThrow(new IllegalArgumentException("sort property 'internalColumn' is not mapped"));
+
+        mockMvc.perform(get("/api/recipes/1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Bad request"))
+                .andExpect(content().string(not(containsString("internalColumn"))));
+
+        assertTrue(output.getOut().contains("GET /api/recipes/1 -> 400"));
+        assertTrue(output.getOut().contains("sort property 'internalColumn' is not mapped"));
+    }
+
+    @Test
     void leavesSpringMvcExceptionsToTheDefaultResolvers() throws Exception {
         mockMvc.perform(put("/api/recipes/1"))
                 .andExpect(status().isMethodNotAllowed());

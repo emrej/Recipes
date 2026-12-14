@@ -62,4 +62,11 @@ class ActuatorEndpointsTest {
         mockMvc.perform(get("/actuator/heapdump"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void keepsHealthDetailsOutOfTheResponse() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.components").doesNotExist());
+    }
 }

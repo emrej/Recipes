@@ -29,17 +29,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoSuchElementException.class)
     public ProblemDetail handleNotFound(NoSuchElementException ex, HttpServletRequest request) {
-        String message = ex.getMessage() != null ? ex.getMessage() : "Not found";
-        logClientError(request, HttpStatus.NOT_FOUND, message);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, message);
+        logClientError(request, HttpStatus.NOT_FOUND, ex.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Not found");
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleBadRequest(IllegalArgumentException ex, HttpServletRequest request) {
-        String message = ex.getMessage() != null ? ex.getMessage() : "Bad request";
+        // Can be raised anywhere below the controller, including inside the framework, so the message
+        // is not guaranteed to be safe to show to a client.
         log.warn("{} {} -> {} ({})", request.getMethod(), request.getRequestURI(),
-                HttpStatus.BAD_REQUEST.value(), message, ex);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, message);
+                HttpStatus.BAD_REQUEST.value(), ex.getMessage(), ex);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Bad request");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
