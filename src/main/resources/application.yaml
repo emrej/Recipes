@@ -29,6 +29,19 @@ management:
       show-details: never
       probes:
         enabled: true
+  tracing:
+    sampling:
+      probability: 0.1
+    mdc:
+      # Elastic Common Schema names these fields 'trace.id' and 'span.id', which is what Elastic APM
+      # correlates logs on. Spring derives the console correlation pattern from these keys too.
+      trace-id-key: trace.id
+      span-id-key: span.id
+  otlp:
+    metrics:
+      export:
+        # Metrics leave over the Prometheus endpoint; this registry would push a second copy.
+        enabled: false
   metrics:
     tags:
       application: ${spring.application.name}
