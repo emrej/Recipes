@@ -7,11 +7,13 @@ import com.abn.recipes.dto.RecipeSearchRequest;
 import com.abn.recipes.dto.RecipeUpdateRequest;
 import com.abn.recipes.exception.RecipeNotFoundException;
 import com.abn.recipes.repository.RecipeRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class RecipeService {
 
@@ -43,6 +45,7 @@ public class RecipeService {
 
     @Transactional
     public RecipeResponse addRecipe(RecipeAddRequest recipeAddRequest) {
+        log.info("addRecipe started");
         Recipe recipe = Recipe.builder()
                 .ingredients(recipeAddRequest.getIngredients())
                 .instructions(recipeAddRequest.getInstructions())
@@ -51,22 +54,26 @@ public class RecipeService {
                 .build();
 
         recipe = recipeRepository.save(recipe);
+        log.info("addRecipe finished id={}", recipe.getId());
         return RecipeResponse.from(recipe);
     }
 
     @Transactional
     public RecipeResponse updateRecipe(RecipeUpdateRequest recipeUpdateRequest) {
-
+        log.info("updateRecipe started id={}", recipeUpdateRequest.getId());
         Recipe existingRecipe = recipeRepository.findById(recipeUpdateRequest.getId()).orElseThrow(() -> new RecipeNotFoundException(recipeUpdateRequest.getId()));
         recipeUpdateRequest.mergeForPatch(existingRecipe);
 
         existingRecipe = recipeRepository.save(existingRecipe);
+        log.info("updateRecipe finished id={}", existingRecipe.getId());
         return RecipeResponse.from(existingRecipe);
     }
 
     @Transactional
     public void deleteRecipe(Long id) {
+        log.info("deleteRecipe started id={}", id);
         Recipe existingRecipe = recipeRepository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
         recipeRepository.delete(existingRecipe);
+        log.info("deleteRecipe finished id={}", id);
     }
 }
