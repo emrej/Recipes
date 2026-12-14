@@ -10,7 +10,7 @@ description: >-
 
 # Recipes persistence
 
-Schema changes go through Liquibase. `spring.jpa.hibernate.ddl-auto` is `validate`. The database is in-memory H2. Hibernate fails startup when the entity and the changelog disagree.
+Schema changes go through Liquibase. The changelog path is `spring.liquibase.change-log`. `spring.jpa.hibernate.ddl-auto` is `validate`. `spring.jpa.open-in-view` is `false`: load associations inside the transaction, then map the DTO. The database is in-memory H2. Hibernate fails startup when the entity and the changelog disagree.
 
 ## Entity
 
@@ -18,7 +18,7 @@ Follow `Recipe`:
 
 - `@Getter` `@Setter` `@Builder`
 - `@NoArgsConstructor(access = AccessLevel.PROTECTED)` and `@AllArgsConstructor(access = AccessLevel.PRIVATE)`
-- Package-private fields
+- Private fields
 - `@GeneratedValue(strategy = GenerationType.IDENTITY)` for ids
 - Query with the generated metamodel (`Recipe_`), not string attribute names. The `hibernate-jpamodelgen` annotation processor already runs.
 
@@ -59,13 +59,14 @@ New change:
 1. Add `changes/NNN-short-name.yaml` (or `.sql` with `-- liquibase formatted sql` when a formatted SQL change is clearer).
 2. `id` matches the filename without the extension. `author: recipes`.
 3. Include it at the end of the master changelog.
-4. Never edit a changeset that has already been applied. Add the next number.
+4. Never edit a changeset that has already been applied, including its `-- changeset` line. Add the next number. In a formatted SQL file, `-- liquibase formatted sql` and `-- changeset` are Liquibase directives. The database ignores them as comments. Deleting either line drops the changeset metadata, so later changes can run twice or the context filter can disappear.
 5. Update the entity, including `@Index` and column lengths, in the same change.
-6. `002-insert-sample-recipes.sql` is the fixture for repository and service tests (recipe ids 1–5, identity restart at 6). Change it only together with `RecipeRepositorySearchTest` and `RecipeServiceSearchTest`.
+6. `002-insert-sample-recipes.sql` is the H2 fixture for repository and service tests (recipe ids 1–5, identity restart at 6). Its changeset context is `"dev or test"`, quoted so Liquibase keeps the whole expression. The dev profile sets `spring.liquibase.contexts` to `dev`. Tests set `test` in `src/test/resources/config/application.yaml`. The base profile does not load these rows. Change the fixture only together with `RecipeRepositorySearchTest` and `RecipeServiceSearchTest`.
 
 ## Checklist
 
 - [ ] Changelog and entity describe the same tables, nullability, lengths, and index names
+- [ ] `spring.jpa.open-in-view` stays `false` and `spring.liquibase.change-log` stays under `spring.liquibase`
 - [ ] New recipe reads use `@EntityGraph` for `ingredients`
 - [ ] Specifications use `Recipe_` and keep the search semantics above
 - [ ] Query-count test still expects one prepared statement for search and `findById`

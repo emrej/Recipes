@@ -35,7 +35,9 @@ Boot 4 test imports used in this repo:
 - `org.springframework.test.context.bean.override.mockito.MockitoBean`
 - `org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics`
 
-Controller tests build JSON with text blocks. When validation should fail, `verify(recipeService, never())` the service call. Expect `application/problem+json` for handled errors.
+Controller tests build JSON with text blocks. Create and update the collection at `/api/recipes`, with no trailing slash. A successful add expects `201` and a `Location` header ending in `/api/recipes/{id}`. When validation should fail, `verify(recipeService, never())` the service call. Expect `application/problem+json` for handled errors.
+
+`src/test/resources/config/application.yaml` sets `spring.liquibase.contexts` to `test` so the H2 sample changeset runs. Keep test-only overrides in `classpath:/config/`, not in `src/test/resources/application.yaml`. A test file of that name hides `src/main/resources/application.yaml`.
 
 Service and repository tests use the Liquibase sample rows (ids 1–5 in `002-insert-sample-recipes.sql`). Read that file before asserting ids or ingredient lists. Mark tests that insert extra rows with `@Transactional` so they roll back.
 

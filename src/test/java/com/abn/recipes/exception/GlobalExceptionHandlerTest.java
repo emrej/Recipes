@@ -97,7 +97,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void logsValidationFailureWithEveryViolation(CapturedOutput output) throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -107,26 +107,26 @@ class GlobalExceptionHandlerTest {
                                 """))
                 .andExpect(status().isBadRequest());
 
-        assertTrue(output.getOut().contains("POST /api/recipes/ -> 400"));
+        assertTrue(output.getOut().contains("POST /api/recipes -> 400"));
         assertTrue(output.getOut().contains("ingredients[0] must be at least 3 characters"));
         assertTrue(output.getOut().contains("vegetarian is required"));
     }
 
     @Test
     void logsMalformedBodyCauseWithoutLeakingItToTheClient(CapturedOutput output) throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("{not json"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("Request body is missing or malformed"));
 
-        assertTrue(output.getOut().contains("POST /api/recipes/ -> 400"));
+        assertTrue(output.getOut().contains("POST /api/recipes -> 400"));
         assertTrue(output.getOut().contains("was expecting double-quote to start property name"));
     }
 
     @Test
     void doesNotInvokeTheServiceWhenValidationFails() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());

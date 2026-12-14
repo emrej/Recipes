@@ -23,7 +23,7 @@ public class Recipe {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    private Long id;
 
     @ElementCollection
     @CollectionTable(
@@ -33,15 +33,15 @@ public class Recipe {
     )
     @OrderColumn(name = "ingredient_order", nullable = false)
     @Column(name = "ingredient", nullable = false, length = 1000)
-    List<String> ingredients;
+    private List<String> ingredients;
 
     @Column(nullable = false, length = 1000)
-    String instructions;
+    private String instructions;
 
     @Column(nullable = false)
-    Integer numberOfServings;
+    private Integer numberOfServings;
 
     @Column(nullable = false)
-    Boolean vegetarian;
+    private Boolean vegetarian;
 
 }

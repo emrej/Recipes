@@ -14,7 +14,7 @@ public record RecipeResponse(Long id,
 
         return new RecipeResponse(
                 recipe.getId(),
-                recipe.getIngredients(),
+                List.copyOf(recipe.getIngredients()),
                 recipe.getInstructions(),
                 recipe.getNumberOfServings(),
                 recipe.getVegetarian()

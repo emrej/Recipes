@@ -27,7 +27,7 @@ Base exposure is `health`, `info`, and `prometheus`. `/actuator/env` and `/actua
 - Common tag `application` is `${spring.application.name}` (`Recipes`).
 - HTTP SLO histograms for `http.server.requests` are already set (50ms through 2s). Do not add a second histogram for the same metric.
 - OTLP metric export stays disabled. Prometheus is the scrape path.
-- Time a service operation with `@Timed(value = "recipe.<action>", description = "...")`. `recipe.search` is the existing timer and appears as `recipe_search_seconds_count`.
+- Time a service operation with `@Timed(value = "recipe.<action>", description = "...")`. `recipe.search` is the existing timer and appears as `recipe_search_seconds_count`. `@Timed` needs `spring-boot-starter-aspectj` on the classpath.
 - Observations for annotations are enabled (`management.observations.annotations.enabled`).
 
 ## Tracing and logs

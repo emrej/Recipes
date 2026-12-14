@@ -1,6 +1,7 @@
 -- liquibase formatted sql
 
--- changeset recipes:002-insert-sample-recipes
+-- changeset recipes:002-insert-sample-recipes context:"dev or test"
+-- Do not delete or edit the changeset line above. Add a new changeset instead.
 INSERT INTO recipe (id, instructions, number_of_servings, vegetarian) VALUES
 (1, 'Cook the spaghetti until al dente. Saute garlic in olive oil, add cherry tomatoes and basil, then toss with the pasta.', 4, TRUE),
 (2, 'Marinate the chicken in yogurt, garlic, ginger, and garam masala. Bake until cooked through and lightly charred.', 4, FALSE),

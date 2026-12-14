@@ -22,6 +22,7 @@ import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,7 +41,7 @@ class RecipeControllerValidationTest {
                 new RecipeResponse(1L, List.of("garlic", "basil"), "Cook pasta", 4, true)
         );
 
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -50,14 +51,15 @@ class RecipeControllerValidationTest {
                                   "vegetarian": true
                                 }
                                 """))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", containsString("/api/recipes/1")));
 
         verify(recipeService).addRecipe(any());
     }
 
     @Test
     void rejectsAddRequestWithoutIngredients() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -74,7 +76,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsAddRequestWithoutIngredientsField() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -90,7 +92,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsAddRequestWithNullIngredient() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -107,7 +109,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsAddRequestWithTooShortIngredient() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -124,7 +126,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsAddRequestWithTooShortInstructions() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -141,7 +143,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsAddRequestWithTooLongInstructions() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -163,7 +165,7 @@ class RecipeControllerValidationTest {
                 new RecipeResponse(1L, List.of("garlic"), "a".repeat(length), 1, true)
         );
 
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -173,14 +175,14 @@ class RecipeControllerValidationTest {
                                   "vegetarian": true
                                 }
                                 """.formatted("a".repeat(length))))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
 
         verify(recipeService).addRecipe(any());
     }
 
     @Test
     void rejectsAddRequestWithNonPositiveNumberOfServings() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -197,7 +199,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsAddRequestWithoutVegetarian() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -213,7 +215,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void reportsEveryViolationInErrorResponse() throws Exception {
-        mockMvc.perform(post("/api/recipes/")
+        mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -237,7 +239,7 @@ class RecipeControllerValidationTest {
                 new RecipeResponse(1L, List.of("garlic"), "Cook pasta", 4, true)
         );
 
-        mockMvc.perform(patch("/api/recipes/")
+        mockMvc.perform(patch("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -259,7 +261,7 @@ class RecipeControllerValidationTest {
                 new RecipeResponse(1L, List.of("garlic"), "Cook pasta", 4, true)
         );
 
-        mockMvc.perform(patch("/api/recipes/")
+        mockMvc.perform(patch("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -274,7 +276,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsUpdateRequestWithInvalidFields() throws Exception {
-        mockMvc.perform(patch("/api/recipes/")
+        mockMvc.perform(patch("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -291,7 +293,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsUpdateRequestWithEmptyIngredients() throws Exception {
-        mockMvc.perform(patch("/api/recipes/")
+        mockMvc.perform(patch("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -306,7 +308,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsUpdateRequestWithBlankInstructions() throws Exception {
-        mockMvc.perform(patch("/api/recipes/")
+        mockMvc.perform(patch("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
@@ -321,7 +323,7 @@ class RecipeControllerValidationTest {
 
     @Test
     void rejectsUpdateRequestWithoutId() throws Exception {
-        mockMvc.perform(patch("/api/recipes/")
+        mockMvc.perform(patch("/api/recipes")
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {

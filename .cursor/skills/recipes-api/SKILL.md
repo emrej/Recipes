@@ -10,7 +10,7 @@ description: >-
 
 # Recipes API
 
-Package root is `com.abn.recipes`. The HTTP API is Spring MVC. Keep controllers thin and map every response through a DTO.
+Package root is `com.abn.recipes`. The HTTP API is Spring MVC (`spring-boot-starter-webmvc`). Keep controllers thin and map every response through a DTO. `spring-boot-starter-aspectj` stays on the classpath because `@Timed` is a Spring AOP aspect. Add `spring-boot-starter-restclient` only when the application calls another service.
 
 ## Layers
 
@@ -27,18 +27,19 @@ Package root is `com.abn.recipes`. The HTTP API is Spring MVC. Keep controllers 
 - Request and response DTOs are records. Do not add Lombok to types in `dto`. Read components with their accessors (`ingredients()`), not JavaBeans getters.
 - Spring Boot 4.2 binds `@RequestBody` JSON with Jackson 3 through the canonical constructor. Put constraints on the record components. Use wrapper types (`Long`, `Integer`, `Boolean`) for values the client may omit. A missing property is null. `@Size`, `@Pattern`, and `@Positive` accept null unless `@NotNull` or `@NotBlank` is also present, which is what partial PATCH and optional search filters depend on.
 - Records stay immutable. `RecipeUpdateRequest.mergeForPatch` writes present components onto the entity and leaves null components unchanged.
+- `RecipeResponse.from` copies `ingredients` with `List.copyOf`. The response must not keep the persistent collection.
 
 ## Endpoints
 
-Base path `/api/recipes`. Declare `consumes` and `produces` as `application/json` on methods that have a body or a JSON response.
+Base path `/api/recipes`. Declare `consumes` and `produces` as `application/json` on methods that have a body or a JSON response. Map the collection with `@PostMapping` and `@PatchMapping` and no extra path. A trailing slash is a different path.
 
 | Action | Mapping | Status | Body |
 | --- | --- | --- | --- |
 | Get | `GET /{id}` | 200 | `RecipeResponse` |
 | Search | `POST /search` | 200 | `PagedModel<RecipeResponse>` |
-| Add | `POST /` | 200 | `RecipeResponse` |
-| Update | `PATCH /` | 200 | `RecipeResponse` |
-| Delete | `DELETE /{id}` | 204 | empty |
+| Add | `POST` on `/api/recipes` | 201 | `RecipeResponse` and `Location` ending in `/api/recipes/{id}` |
+| Update | `PATCH` on `/api/recipes` | 200 | `RecipeResponse` |
+| Delete | `DELETE /{id}` | 204 | empty `ResponseEntity<Void>` |
 
 Search takes `RecipeSearchRequest` as JSON plus `page`, `size`, and `sort`. Default pageable is `@PageableDefault(size = 20, sort = "id")`. Max page size is 100 in `application.yaml`. Return `new PagedModel<>(servicePage)`.
 
@@ -83,7 +84,7 @@ Handle failures in `GlobalExceptionHandler` as `ProblemDetail`.
 
 ## Checklist
 
-- [ ] Controller method delegates to `RecipeService` and returns a DTO or 204
+- [ ] Controller method delegates to `RecipeService` and returns a DTO, 201 with `Location`, or 204
 - [ ] `@Operation` present
 - [ ] Validation messages omit the field name
 - [ ] Not-found uses `RecipeNotFoundException`
