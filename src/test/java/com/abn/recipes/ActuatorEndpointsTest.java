@@ -56,6 +56,14 @@ class ActuatorEndpointsTest {
     }
 
     @Test
+    void exposesTheInfoEndpoint() throws Exception {
+        mockMvc.perform(get("/actuator/info"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.build.artifact").value("Recipes"))
+                .andExpect(jsonPath("$.build.version").value("0.0.1-SNAPSHOT"));
+    }
+
+    @Test
     void keepsUnexposedEndpointsOffTheWeb() throws Exception {
         mockMvc.perform(get("/actuator/env"))
                 .andExpect(status().isNotFound());

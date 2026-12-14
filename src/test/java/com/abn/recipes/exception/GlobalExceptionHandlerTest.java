@@ -24,6 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON;
+import static org.springframework.http.MediaType.TEXT_PLAIN;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -148,6 +149,41 @@ class GlobalExceptionHandlerTest {
 
         assertTrue(output.getOut().contains("POST /api/recipes -> 400"));
         assertTrue(output.getOut().contains("was expecting double-quote to start property name"));
+    }
+
+    @Test
+    void reportsANonNumericRecipeIdAsBadRequest(CapturedOutput output) throws Exception {
+        mockMvc.perform(get("/api/recipes/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Invalid value for 'id'"));
+
+        assertTrue(output.getOut().contains("GET /api/recipes/abc -> 400"));
+        assertTrue(output.getOut().contains("invalid value 'abc' for 'id'"));
+        verify(recipeService, never()).getRecipe(any());
+    }
+
+    @Test
+    void reportsAMissingRequestBodyAsBadRequest(CapturedOutput output) throws Exception {
+        mockMvc.perform(post("/api/recipes")
+                        .contentType(APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Request body is missing or malformed"));
+
+        assertTrue(output.getOut().contains("POST /api/recipes -> 400"));
+        assertTrue(output.getOut().contains("Required request body is missing"));
+        verify(recipeService, never()).addRecipe(any());
+    }
+
+    @Test
+    void rejectsAnUnsupportedMediaType() throws Exception {
+        mockMvc.perform(post("/api/recipes")
+                        .contentType(TEXT_PLAIN)
+                        .content("not json"))
+                .andExpect(status().isUnsupportedMediaType());
+
+        verify(recipeService, never()).addRecipe(any());
     }
 
     @Test

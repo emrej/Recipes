@@ -116,6 +116,19 @@ class RecipeControllerSearchBindingTest {
     }
 
     @Test
+    void capsThePageSizeAtTheConfiguredMaximum() throws Exception {
+        when(recipeService.searchRecipes(any(), any())).thenReturn(emptyPage());
+
+        mockMvc.perform(post("/api/recipes/search")
+                        .contentType(APPLICATION_JSON)
+                        .param("size", "500")
+                        .content("{}"))
+                .andExpect(status().isOk());
+
+        assertEquals(100, capturedPageable().getPageSize());
+    }
+
+    @Test
     void pagesByIdWithoutPagingRequestParameters() throws Exception {
         when(recipeService.searchRecipes(any(), any())).thenReturn(emptyPage());
 

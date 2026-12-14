@@ -11,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -151,6 +152,32 @@ class RecipeRepositorySearchTest {
     @Test
     void blankIngredientListDoesNotFilter() {
         assertEquals(List.of(2L, 4L), searchIds(List.of("  "), null, null, null, false));
+    }
+
+    @Test
+    void nullIngredientEntryDoesNotFilter() {
+        assertEquals(List.of(1L, 2L), searchIds(Arrays.asList("garlic", null), null, null, null, null));
+        assertEquals(List.of(3L, 4L, 5L), searchIds(null, Arrays.asList(null, "garlic"), null, null, null));
+    }
+
+    @Test
+    void blankInstructionTextDoesNotFilter() {
+        assertEquals(List.of(1L, 2L, 3L, 4L, 5L), searchIds(null, null, "   ", null, null));
+    }
+
+    @Test
+    @Transactional
+    void searchTreatsUnderscoreAndBackslashAsPlainText() {
+        Recipe recipe = recipeRepository.save(Recipe.builder()
+                .ingredients(List.of("flour"))
+                .instructions("pre_heat the oven for 10 minutes, then add 1\\2 teaspoon of salt")
+                .numberOfServings(2)
+                .vegetarian(true)
+                .build());
+
+        assertEquals(List.of(recipe.getId()), searchIds(null, null, "pre_heat", null, null));
+        assertEquals(List.of(), searchIds(null, null, "10_minutes", null, null));
+        assertEquals(List.of(recipe.getId()), searchIds(null, null, "1\\2", null, null));
     }
 
     private List<Long> searchIds(List<String> inclusiveIngredients,

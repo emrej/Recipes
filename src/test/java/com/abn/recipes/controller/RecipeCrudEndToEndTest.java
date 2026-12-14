@@ -134,6 +134,56 @@ class RecipeCrudEndToEndTest {
 
     @Test
     @Transactional
+    void updateRecipeReplacesIngredientsAndServings() throws Exception {
+        mockMvc.perform(patch("/api/recipes")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "id": 1,
+                                  "ingredients": ["zucchini", "almonds"],
+                                  "numberOfServings": 2
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(APPLICATION_JSON))
+                .andExpect(jsonPath("$.ingredients", contains("zucchini", "almonds")))
+                .andExpect(jsonPath("$.numberOfServings").value(2))
+                .andExpect(jsonPath("$.instructions").value(SPAGHETTI_INSTRUCTIONS))
+                .andExpect(jsonPath("$.vegetarian").value(true));
+
+        mockMvc.perform(get("/api/recipes/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ingredients", contains("zucchini", "almonds")))
+                .andExpect(jsonPath("$.numberOfServings").value(2))
+                .andExpect(jsonPath("$.instructions").value(SPAGHETTI_INSTRUCTIONS))
+                .andExpect(jsonPath("$.vegetarian").value(true));
+    }
+
+    @Test
+    void updateRecipeReportsAMissingRecipe() throws Exception {
+        mockMvc.perform(patch("/api/recipes")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "id": 99999,
+                                  "numberOfServings": 2
+                                }
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Recipe not found with id: 99999"));
+    }
+
+    @Test
+    void deleteRecipeReportsAMissingRecipe() throws Exception {
+        mockMvc.perform(delete("/api/recipes/99999"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Recipe not found with id: 99999"));
+    }
+
+    @Test
+    @Transactional
     void deleteRecipeRemovesTheStoredRecipe() throws Exception {
         ResultActions created = mockMvc.perform(post("/api/recipes")
                         .contentType(APPLICATION_JSON)
