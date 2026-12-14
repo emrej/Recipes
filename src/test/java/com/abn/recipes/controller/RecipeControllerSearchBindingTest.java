@@ -66,11 +66,11 @@ class RecipeControllerSearchBindingTest {
         var captor = ArgumentCaptor.forClass(RecipeSearchRequest.class);
         verify(recipeService).searchRecipes(captor.capture(), any());
         RecipeSearchRequest request = captor.getValue();
-        assertEquals(List.of("garlic", "basil"), request.getInclusiveIngredients());
-        assertEquals(List.of("beef", "chicken breast"), request.getExclusiveIngredients());
-        assertEquals("pasta", request.getInstructionSearchText());
-        assertEquals(4, request.getNumberOfServings());
-        assertEquals(true, request.getVegetarian());
+        assertEquals(List.of("garlic", "basil"), request.inclusiveIngredients());
+        assertEquals(List.of("beef", "chicken breast"), request.exclusiveIngredients());
+        assertEquals("pasta", request.instructionSearchText());
+        assertEquals(4, request.numberOfServings());
+        assertEquals(true, request.vegetarian());
     }
 
     @Test
@@ -89,8 +89,8 @@ class RecipeControllerSearchBindingTest {
         var captor = ArgumentCaptor.forClass(RecipeSearchRequest.class);
         verify(recipeService).searchRecipes(captor.capture(), any());
         RecipeSearchRequest request = captor.getValue();
-        assertNull(request.getInclusiveIngredients());
-        assertNull(request.getExclusiveIngredients());
+        assertNull(request.inclusiveIngredients());
+        assertNull(request.exclusiveIngredients());
     }
 
     @Test

@@ -22,22 +22,26 @@ class RecipeServiceSearchTest {
 
     @Test
     void searchKeepsInclusiveAndExclusiveIngredientsApart() {
-        RecipeSearchRequest request = new RecipeSearchRequest();
-        request.setInclusiveIngredients(List.of("olive oil"));
-        request.setExclusiveIngredients(List.of("garlic"));
+        RecipeSearchRequest request = new RecipeSearchRequest(
+                List.of("olive oil"),
+                List.of("garlic"),
+                null,
+                null,
+                null
+        );
 
         assertEquals(List.of(3L), idsOf(request));
     }
 
     @Test
     void searchWithoutFiltersReturnsEveryRecipe() {
-        assertEquals(List.of(1L, 2L, 3L, 4L, 5L), idsOf(new RecipeSearchRequest()));
+        assertEquals(List.of(1L, 2L, 3L, 4L, 5L), idsOf(new RecipeSearchRequest(null, null, null, null, null)));
     }
 
     @Test
     void searchMapsThePageContentWithoutLosingTheMetadata() {
         Page<RecipeResponse> secondPage = recipeService.searchRecipes(
-                new RecipeSearchRequest(),
+                new RecipeSearchRequest(null, null, null, null, null),
                 PageRequest.of(1, 2, Sort.by("id"))
         );
 

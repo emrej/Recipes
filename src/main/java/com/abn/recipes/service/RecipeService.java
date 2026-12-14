@@ -34,11 +34,11 @@ public class RecipeService {
     @Timed(value = "recipe.search", description = "Recipe search duration")
     public Page<RecipeResponse> searchRecipes(RecipeSearchRequest recipeSearchRequest, Pageable pageable) {
         Page<Recipe> recipes = recipeRepository.searchRecipe(
-                recipeSearchRequest.getInclusiveIngredients(),
-                recipeSearchRequest.getExclusiveIngredients(),
-                recipeSearchRequest.getInstructionSearchText(),
-                recipeSearchRequest.getNumberOfServings(),
-                recipeSearchRequest.getVegetarian(),
+                recipeSearchRequest.inclusiveIngredients(),
+                recipeSearchRequest.exclusiveIngredients(),
+                recipeSearchRequest.instructionSearchText(),
+                recipeSearchRequest.numberOfServings(),
+                recipeSearchRequest.vegetarian(),
                 pageable
         );
 
@@ -49,10 +49,10 @@ public class RecipeService {
     public RecipeResponse addRecipe(RecipeAddRequest recipeAddRequest) {
         log.info("addRecipe started");
         Recipe recipe = Recipe.builder()
-                .ingredients(recipeAddRequest.getIngredients())
-                .instructions(recipeAddRequest.getInstructions())
-                .numberOfServings(recipeAddRequest.getNumberOfServings())
-                .vegetarian(recipeAddRequest.getVegetarian())
+                .ingredients(recipeAddRequest.ingredients())
+                .instructions(recipeAddRequest.instructions())
+                .numberOfServings(recipeAddRequest.numberOfServings())
+                .vegetarian(recipeAddRequest.vegetarian())
                 .build();
 
         recipe = recipeRepository.save(recipe);
@@ -62,8 +62,8 @@ public class RecipeService {
 
     @Transactional
     public RecipeResponse updateRecipe(RecipeUpdateRequest recipeUpdateRequest) {
-        log.info("updateRecipe started id={}", recipeUpdateRequest.getId());
-        Recipe existingRecipe = recipeRepository.findById(recipeUpdateRequest.getId()).orElseThrow(() -> new RecipeNotFoundException(recipeUpdateRequest.getId()));
+        log.info("updateRecipe started id={}", recipeUpdateRequest.id());
+        Recipe existingRecipe = recipeRepository.findById(recipeUpdateRequest.id()).orElseThrow(() -> new RecipeNotFoundException(recipeUpdateRequest.id()));
         recipeUpdateRequest.mergeForPatch(existingRecipe);
 
         existingRecipe = recipeRepository.save(existingRecipe);
