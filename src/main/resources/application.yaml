@@ -29,6 +29,9 @@ management:
       show-details: never
       probes:
         enabled: true
+  observations:
+    annotations:
+      enabled: true
   tracing:
     sampling:
       probability: 0.1

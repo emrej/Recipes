@@ -7,6 +7,7 @@ import com.abn.recipes.dto.RecipeSearchRequest;
 import com.abn.recipes.dto.RecipeUpdateRequest;
 import com.abn.recipes.exception.RecipeNotFoundException;
 import com.abn.recipes.repository.RecipeRepository;
+import io.micrometer.core.annotation.Timed;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +31,7 @@ public class RecipeService {
     }
 
     @Transactional(readOnly = true)
+    @Timed(value = "recipe.search", description = "Recipe search duration")
     public Page<RecipeResponse> searchRecipes(RecipeSearchRequest recipeSearchRequest, Pageable pageable) {
         Page<Recipe> recipes = recipeRepository.searchRecipe(
                 recipeSearchRequest.getInclusiveIngredients(),

@@ -51,7 +51,8 @@ class ActuatorEndpointsTest {
                 .andExpect(content().string(containsString("uri=\"/api/recipes/search\"")))
                 .andExpect(content().string(containsString("application=\"Recipes\"")))
                 .andExpect(content().string(containsString("hikaricp_connections_active")))
-                .andExpect(content().string(containsString("jvm_memory_used_bytes")));
+                .andExpect(content().string(containsString("jvm_memory_used_bytes")))
+                .andExpect(content().string(containsString("recipe_search_seconds_count")));
     }
 
     @Test
