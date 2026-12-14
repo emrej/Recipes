@@ -6,6 +6,8 @@ import com.abn.recipes.dto.RecipeSearchRequest;
 import com.abn.recipes.dto.RecipeUpdateRequest;
 import com.abn.recipes.service.RecipeService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -45,7 +47,8 @@ public class RecipeController {
             summary = "Retrieves one recipe with id",
             description = "Retrieves one recipe with id"
     )
-    public ResponseEntity<RecipeResponse> getRecipe(@PathVariable Long id) {
+    public ResponseEntity<RecipeResponse> getRecipe(
+            @Parameter(description = "Identifier of the recipe.", example = "1") @PathVariable Long id) {
         RecipeResponse recipeResponse = recipeService.getRecipe(id);
         return ResponseEntity.ok(recipeResponse);
     }
@@ -57,7 +60,11 @@ public class RecipeController {
                     + "Repeat inclusiveIngredients and exclusiveIngredients once per value. "
                     + "Results are paged through the page, size and sort request parameters"
     )
+    @Parameter(name = "page", in = ParameterIn.QUERY, description = "Zero-based page index. Defaults to 0. A non-numeric value is read as 0.", example = "0")
+    @Parameter(name = "size", in = ParameterIn.QUERY, description = "Number of recipes on the page. Defaults to 20 and cannot exceed 100. A non-numeric value is read as the default.", example = "20")
+    @Parameter(name = "sort", in = ParameterIn.QUERY, description = "Sort as property,direction. Defaults to id,asc. For example, numberOfServings,desc.", example = "id,asc")
     public PagedModel<RecipeResponse> searchRecipes(@ParameterObject @ModelAttribute RecipeSearchRequest recipeSearchRequest,
+                                                    @Parameter(hidden = true)
                                                     @PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return new PagedModel<>(recipeService.searchRecipes(recipeSearchRequest, pageable));
     }
@@ -91,7 +98,8 @@ public class RecipeController {
             summary = "Deletes an existing recipe in recipes",
             description = "Deletes an existing recipe in recipes"
     )
-    public ResponseEntity<Void> deleteRecipe(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteRecipe(
+            @Parameter(description = "Identifier of the recipe.", example = "1") @PathVariable Long id) {
         recipeService.deleteRecipe(id);
         return ResponseEntity.noContent().build();
     }

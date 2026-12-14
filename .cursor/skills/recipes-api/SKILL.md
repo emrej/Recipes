@@ -45,7 +45,7 @@ Search takes `RecipeSearchRequest` from query parameters, plus `page`, `size`, a
 
 Update is a partial patch. `RecipeUpdateRequest` carries the id. Null fields stay unchanged. Apply them only through `mergeForPatch`.
 
-Class-level `@Tag`, method-level `@Operation(summary, description)`, and class-level `@Validated`. Put `@Valid` on request bodies that declare constraints.
+Class-level `@Tag`, method-level `@Operation(summary, description)`, and class-level `@Validated`. Put `@Valid` on request bodies that declare constraints. Put `@Schema(description = "...")` on every request and response record component. Describe path `id` and the search `page`, `size`, and `sort` query parameters with `@Parameter`.
 
 ## Validation messages
 
@@ -89,6 +89,7 @@ Handle failures in `GlobalExceptionHandler` as `ProblemDetail`.
 
 - [ ] Controller method delegates to `RecipeService` and returns a DTO, 201 with `Location`, or 204
 - [ ] `@Operation` present
+- [ ] `@Schema` descriptions present on request and response components
 - [ ] Validation messages omit the field name
 - [ ] Not-found uses `RecipeNotFoundException`
 - [ ] Client response does not include exception messages from `IllegalArgumentException` or unexpected failures
