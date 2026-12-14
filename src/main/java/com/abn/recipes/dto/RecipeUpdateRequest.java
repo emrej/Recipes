@@ -14,6 +14,7 @@ public record RecipeUpdateRequest(
         Long id,
 
         @Size(min = 1, message = "at least one ingredient is required")
+        @Size(max = 30, message = "must contain at most 30 items")
         List<@NotBlank(message = "must not be blank") @Size(min = 3, message = "must be at least 3 characters") String> ingredients,
 
         @Size(min = 3, max = 1000, message = "must be between 3 and 1000 characters")

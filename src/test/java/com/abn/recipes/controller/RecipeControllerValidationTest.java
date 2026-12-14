@@ -12,6 +12,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
@@ -109,6 +111,46 @@ class RecipeControllerValidationTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
+
+        verify(recipeService, never()).addRecipe(any());
+    }
+
+    @Test
+    void acceptsAddRequestWithThirtyIngredients() throws Exception {
+        when(recipeService.addRecipe(any())).thenReturn(
+                new RecipeResponse(1L, List.of("garlic"), "Cook pasta", 4, true, CREATED, MODIFIED)
+        );
+
+        mockMvc.perform(post("/api/recipes")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "ingredients": [%s],
+                                  "instructions": "Cook pasta",
+                                  "numberOfServings": 4,
+                                  "vegetarian": true
+                                }
+                                """.formatted(ingredientList(30))))
+                .andExpect(status().isCreated());
+
+        verify(recipeService).addRecipe(any());
+    }
+
+    @Test
+    void rejectsAddRequestWithMoreThanThirtyIngredients() throws Exception {
+        mockMvc.perform(post("/api/recipes")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "ingredients": [%s],
+                                  "instructions": "Cook pasta",
+                                  "numberOfServings": 4,
+                                  "vegetarian": true
+                                }
+                                """.formatted(ingredientList(31))))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail", containsString("ingredients must contain at most 30 items")));
 
         verify(recipeService, never()).addRecipe(any());
     }
@@ -298,6 +340,23 @@ class RecipeControllerValidationTest {
     }
 
     @Test
+    void rejectsUpdateRequestWithMoreThanThirtyIngredients() throws Exception {
+        mockMvc.perform(patch("/api/recipes")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "id": 1,
+                                  "ingredients": [%s]
+                                }
+                                """.formatted(ingredientList(31))))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail", containsString("ingredients must contain at most 30 items")));
+
+        verify(recipeService, never()).updateRecipe(any());
+    }
+
+    @Test
     void rejectsUpdateRequestWithEmptyIngredients() throws Exception {
         mockMvc.perform(patch("/api/recipes")
                         .contentType(APPLICATION_JSON)
@@ -340,5 +399,11 @@ class RecipeControllerValidationTest {
                 .andExpect(status().isBadRequest());
 
         verify(recipeService, never()).updateRecipe(any());
+    }
+
+    private static String ingredientList(int count) {
+        return IntStream.range(0, count)
+                .mapToObj(index -> "\"item" + index + "\"")
+                .collect(Collectors.joining(", "));
     }
 }

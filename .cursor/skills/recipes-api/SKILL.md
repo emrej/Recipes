@@ -60,7 +60,7 @@ Resulting detail looks like `instructions must not be blank`. Do not repeat the 
 
 Current limits, keep them aligned with the columns:
 
-- Ingredient: not blank, at least 3 characters. Add requires a non-empty list. Patch uses `@Size(min = 1)` so a present list cannot be empty, and a null list means "leave unchanged".
+- Ingredient: not blank, at least 3 characters. The list holds at most 30 items. Add requires a non-empty list. Patch uses `@Size(min = 1)` so a present list cannot be empty, and a null list means "leave unchanged". `@Size(max = 30)` applies to both.
 - Instructions: 3–1000 characters. Patch also rejects blank text when the field is present.
 - `numberOfServings`: positive integer. Required on add, optional on patch.
 - `vegetarian`: required on add, optional on patch.
