@@ -14,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,6 +31,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(RecipeController.class)
 class RecipeControllerSearchBindingTest {
 
+    private static final Instant CREATED = Instant.parse("2024-05-01T10:15:30Z");
+    private static final Instant MODIFIED = Instant.parse("2024-06-01T08:00:00Z");
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -39,7 +43,7 @@ class RecipeControllerSearchBindingTest {
     @Test
     void bindsSearchJsonBody() throws Exception {
         when(recipeService.searchRecipes(any(), any())).thenReturn(new PageImpl<>(
-                List.of(new RecipeResponse(1L, List.of("garlic", "basil"), "Cook pasta", 4, true)),
+                List.of(new RecipeResponse(1L, List.of("garlic", "basil"), "Cook pasta", 4, true, CREATED, MODIFIED)),
                 PageRequest.of(0, 20, Sort.by("id")),
                 1
         ));
@@ -129,7 +133,7 @@ class RecipeControllerSearchBindingTest {
     @Test
     void exposesPagingMetadataNextToTheContent() throws Exception {
         when(recipeService.searchRecipes(any(), any())).thenReturn(new PageImpl<>(
-                List.of(new RecipeResponse(3L, List.of("feta"), "Chop the cucumber", 2, true)),
+                List.of(new RecipeResponse(3L, List.of("feta"), "Chop the cucumber", 2, true, CREATED, MODIFIED)),
                 PageRequest.of(1, 2, Sort.by("id")),
                 5
         ));

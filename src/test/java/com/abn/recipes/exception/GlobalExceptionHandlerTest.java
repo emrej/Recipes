@@ -1,10 +1,12 @@
 package com.abn.recipes.exception;
 
 import com.abn.recipes.controller.RecipeController;
+import com.abn.recipes.domain.Recipe;
 import com.abn.recipes.service.RecipeService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -23,6 +25,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -82,6 +85,29 @@ class GlobalExceptionHandlerTest {
     void leavesSpringMvcExceptionsToTheDefaultResolvers() throws Exception {
         mockMvc.perform(put("/api/recipes/1"))
                 .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    void reportsAStaleUpdateAsConflictWithoutTheCause(CapturedOutput output) throws Exception {
+        when(recipeService.updateRecipe(any()))
+                .thenThrow(new ObjectOptimisticLockingFailureException(
+                        Recipe.class,
+                        1L,
+                        new IllegalStateException("row was updated or deleted by another transaction")
+                ));
+
+        mockMvc.perform(patch("/api/recipes")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {"id": 1, "numberOfServings": 4}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentType(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Recipe was modified concurrently with id: 1"))
+                .andExpect(content().string(not(containsString("row was updated or deleted"))));
+
+        assertTrue(output.getOut().contains("PATCH /api/recipes -> 409 (Recipe was modified concurrently with id: 1)"));
+        assertTrue(output.getOut().contains("row was updated or deleted by another transaction"));
     }
 
     @Test

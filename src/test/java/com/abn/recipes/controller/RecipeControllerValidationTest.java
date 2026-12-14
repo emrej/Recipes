@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
@@ -29,6 +30,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(RecipeController.class)
 class RecipeControllerValidationTest {
 
+    private static final Instant CREATED = Instant.parse("2024-05-01T10:15:30Z");
+    private static final Instant MODIFIED = Instant.parse("2024-06-01T08:00:00Z");
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -38,7 +42,7 @@ class RecipeControllerValidationTest {
     @Test
     void acceptsValidAddRequest() throws Exception {
         when(recipeService.addRecipe(any())).thenReturn(
-                new RecipeResponse(1L, List.of("garlic", "basil"), "Cook pasta", 4, true)
+                new RecipeResponse(1L, List.of("garlic", "basil"), "Cook pasta", 4, true, CREATED, MODIFIED)
         );
 
         mockMvc.perform(post("/api/recipes")
@@ -52,7 +56,9 @@ class RecipeControllerValidationTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", containsString("/api/recipes/1")));
+                .andExpect(header().string("Location", containsString("/api/recipes/1")))
+                .andExpect(jsonPath("$.createdDate").value("2024-05-01T10:15:30Z"))
+                .andExpect(jsonPath("$.lastModifiedDate").value("2024-06-01T08:00:00Z"));
 
         verify(recipeService).addRecipe(any());
     }
@@ -162,7 +168,7 @@ class RecipeControllerValidationTest {
     @ValueSource(ints = {3, 1000})
     void acceptsInstructionsAtLengthBoundaries(int length) throws Exception {
         when(recipeService.addRecipe(any())).thenReturn(
-                new RecipeResponse(1L, List.of("garlic"), "a".repeat(length), 1, true)
+                new RecipeResponse(1L, List.of("garlic"), "a".repeat(length), 1, true, CREATED, MODIFIED)
         );
 
         mockMvc.perform(post("/api/recipes")
@@ -236,7 +242,7 @@ class RecipeControllerValidationTest {
     @Test
     void acceptsValidUpdateRequest() throws Exception {
         when(recipeService.updateRecipe(any())).thenReturn(
-                new RecipeResponse(1L, List.of("garlic"), "Cook pasta", 4, true)
+                new RecipeResponse(1L, List.of("garlic"), "Cook pasta", 4, true, CREATED, MODIFIED)
         );
 
         mockMvc.perform(patch("/api/recipes")
@@ -258,7 +264,7 @@ class RecipeControllerValidationTest {
     @Test
     void acceptsPartialUpdateRequest() throws Exception {
         when(recipeService.updateRecipe(any())).thenReturn(
-                new RecipeResponse(1L, List.of("garlic"), "Cook pasta", 4, true)
+                new RecipeResponse(1L, List.of("garlic"), "Cook pasta", 4, true, CREATED, MODIFIED)
         );
 
         mockMvc.perform(patch("/api/recipes")

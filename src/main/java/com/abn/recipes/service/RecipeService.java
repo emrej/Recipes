@@ -55,7 +55,7 @@ public class RecipeService {
                 .vegetarian(recipeAddRequest.vegetarian())
                 .build();
 
-        recipe = recipeRepository.save(recipe);
+        recipe = flush(recipe);
         log.info("addRecipe finished id={}", recipe.getId());
         return RecipeResponse.from(recipe);
     }
@@ -66,7 +66,7 @@ public class RecipeService {
         Recipe existingRecipe = recipeRepository.findById(recipeUpdateRequest.id()).orElseThrow(() -> new RecipeNotFoundException(recipeUpdateRequest.id()));
         recipeUpdateRequest.mergeForPatch(existingRecipe);
 
-        existingRecipe = recipeRepository.save(existingRecipe);
+        existingRecipe = flush(existingRecipe);
         log.info("updateRecipe finished id={}", existingRecipe.getId());
         return RecipeResponse.from(existingRecipe);
     }
@@ -77,5 +77,10 @@ public class RecipeService {
         Recipe existingRecipe = recipeRepository.findById(id).orElseThrow(() -> new RecipeNotFoundException(id));
         recipeRepository.delete(existingRecipe);
         log.info("deleteRecipe finished id={}", id);
+    }
+
+    private Recipe flush(Recipe recipe) {
+        // Timestamps are assigned when the SQL runs, so the response can include them.
+        return recipeRepository.saveAndFlush(recipe);
     }
 }

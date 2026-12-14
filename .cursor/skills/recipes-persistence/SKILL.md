@@ -24,6 +24,10 @@ Follow `Recipe`:
 
 `ingredients` is an `@ElementCollection` on `recipe_ingredient` (`recipe_id`, `ingredient_order`, `ingredient`), ordered by `@OrderColumn`. Ingredient and instructions columns are `varchar(1000)` and not null. Servings and vegetarian are not null.
 
+`@Version Long version` maps to `recipe.version` (`bigint`, not null). Hibernate owns the value. Do not set it in `Recipe.builder()`. A stale update or delete fails with `OptimisticLockingFailureException`.
+
+`createdDate` and `lastModifiedDate` are `Instant` columns `created_date` and `last_modified_date` (`timestamp(6) with time zone`, not null). `@CreationTimestamp` sets `createdDate` on insert and it is not updatable. `@UpdateTimestamp` sets `lastModifiedDate` on insert and update. Do not set either in `Recipe.builder()` or accept them from the client.
+
 Indexes on the entity and in Liquibase use the same names:
 
 - `idx_recipe_vegetarian`

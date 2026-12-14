@@ -5,3 +5,7 @@ databaseChangeLog:
       file: db/changelog/changes/002-insert-sample-recipes.sql
   - include:
       file: db/changelog/changes/003-add-search-indexes.yaml
+  - include:
+      file: db/changelog/changes/004-add-recipe-version.yaml
+  - include:
+      file: db/changelog/changes/005-add-recipe-timestamps.yaml

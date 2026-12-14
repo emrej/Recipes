@@ -76,7 +76,7 @@ public class RecipeController {
     @PatchMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(
             summary = "Updates an existing recipe in recipes",
-            description = "Updates an existing recipe in recipes"
+            description = "Updates an existing recipe in recipes. A stale concurrent update returns 409."
     )
     public ResponseEntity<RecipeResponse> updateRecipe(@Valid @RequestBody RecipeUpdateRequest recipeUpdateRequest) {
         RecipeResponse recipeResponse = recipeService.updateRecipe(recipeUpdateRequest);

@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-add-recipe-version
+      author: recipes
+      changes:
+        - addColumn:
+            tableName: recipe
+            columns:
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - dropDefaultValue:
+            tableName: recipe
+            columnName: version
+            columnDataType: bigint

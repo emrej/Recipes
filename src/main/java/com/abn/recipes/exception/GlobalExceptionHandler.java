@@ -3,9 +3,11 @@ package com.abn.recipes.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,6 +21,17 @@ import java.util.stream.Collectors;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ProblemDetail handleConflict(OptimisticLockingFailureException ex, HttpServletRequest request) {
+        String detail = "Recipe was modified concurrently";
+        if (ex instanceof ObjectOptimisticLockingFailureException optimistic && optimistic.getIdentifier() != null) {
+            detail = detail + " with id: " + optimistic.getIdentifier();
+        }
+        log.warn("{} {} -> {} ({})", request.getMethod(), request.getRequestURI(),
+                HttpStatus.CONFLICT.value(), detail, ex);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detail);
+    }
 
     @ExceptionHandler(RecipeNotFoundException.class)
     public ProblemDetail handleNotFound(RecipeNotFoundException ex, HttpServletRequest request) {

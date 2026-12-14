@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-add-recipe-timestamps
+      author: recipes
+      changes:
+        - addColumn:
+            tableName: recipe
+            columns:
+              - column:
+                  name: created_date
+                  type: timestamp(6) with time zone
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_modified_date
+                  type: timestamp(6) with time zone
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - dropDefaultValue:
+            tableName: recipe
+            columnName: created_date
+            columnDataType: timestamp(6) with time zone
+        - dropDefaultValue:
+            tableName: recipe
+            columnName: last_modified_date
+            columnDataType: timestamp(6) with time zone

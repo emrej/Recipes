@@ -27,7 +27,7 @@ Package root is `com.abn.recipes`. The HTTP API is Spring MVC (`spring-boot-star
 - Request and response DTOs are records. Do not add Lombok to types in `dto`. Read components with their accessors (`ingredients()`), not JavaBeans getters.
 - Spring Boot 4.2 binds `@RequestBody` JSON with Jackson 3 through the canonical constructor. Put constraints on the record components. Use wrapper types (`Long`, `Integer`, `Boolean`) for values the client may omit. A missing property is null. `@Size`, `@Pattern`, and `@Positive` accept null unless `@NotNull` or `@NotBlank` is also present, which is what partial PATCH and optional search filters depend on.
 - Records stay immutable. `RecipeUpdateRequest.mergeForPatch` writes present components onto the entity and leaves null components unchanged.
-- `RecipeResponse.from` copies `ingredients` with `List.copyOf`. The response must not keep the persistent collection.
+- `RecipeResponse.from` copies `ingredients` with `List.copyOf`. The response must not keep the persistent collection. It also copies `createdDate` and `lastModifiedDate`. Those fields are absent from add and update requests.
 
 ## Endpoints
 
@@ -70,6 +70,7 @@ Current limits, keep them aligned with the columns:
 Handle failures in `GlobalExceptionHandler` as `ProblemDetail`.
 
 - `RecipeNotFoundException`: 404, its message is client-safe (`Recipe not found with id: {id}`). Throw it from the service when `findById` is empty. Log with `logClientError`.
+- `OptimisticLockingFailureException`: 409, detail `Recipe was modified concurrently with id: {id}` when the identifier is present. Do not return the exception message. Log the cause. `@Version` on `Recipe` produces this when update or delete writes a stale row.
 - Bean validation and `ConstraintViolationException`: 400, sorted `field message` details.
 - Malformed JSON: 400, detail `Request body is missing or malformed`.
 - `IllegalArgumentException` and any other unexpected exception: fixed client text only. Log the real cause. Unexpected errors add a UUID `errorId` property and the same id in the detail (`Unexpected error. Quote reference {errorId} when reporting it.`).
@@ -78,9 +79,11 @@ Handle failures in `GlobalExceptionHandler` as `ProblemDetail`.
 ## Service
 
 - `@Transactional(readOnly = true)` on reads. `@Transactional` on add, update, and delete.
+- Update and delete load with `findById`. Do not lock the row. `@Version` rejects the write when another transaction committed that row after it was read.
 - Log `info` at the start and finish of add, update, and delete, including the id when it exists.
 - `@Timed(value = "recipe.search", description = "Recipe search duration")` stays on search. Name new timers `recipe.<action>`.
-- Build new recipes with `Recipe.builder()`. Do not set the id.
+- Build new recipes with `Recipe.builder()`. Do not set the id, `version`, `createdDate`, or `lastModifiedDate`.
+- Add and update call `saveAndFlush` before `RecipeResponse.from`. The timestamps are assigned at flush.
 
 ## Checklist
 
