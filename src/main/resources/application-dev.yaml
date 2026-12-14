@@ -2,6 +2,10 @@ spring:
   h2:
     console:
       enabled: true
+  jpa:
+    properties:
+      hibernate:
+        log_slow_query: 50
 
 management:
   endpoints:
@@ -20,3 +24,8 @@ logging:
     com:
       abn:
         recipes: DEBUG
+    org:
+      hibernate:
+        SQL_SLOW: INFO
+        session:
+          metrics: DEBUG
