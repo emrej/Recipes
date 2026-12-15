@@ -65,7 +65,7 @@ New change:
 3. Include it at the end of the master changelog.
 4. Never edit a changeset that has already been applied, including its `-- changeset` line. Add the next number. In a formatted SQL file, `-- liquibase formatted sql` and `-- changeset` are Liquibase directives. The database ignores them as comments. Deleting either line drops the changeset metadata, so later changes can run twice or the context filter can disappear.
 5. Update the entity, including `@Index` and column lengths, in the same change.
-6. `002-insert-sample-recipes.sql` is the H2 fixture for repository and service tests (recipe ids 1–5, identity restart at 6). Its changeset context is `"dev or test"`, quoted so Liquibase keeps the whole expression. The dev profile sets `spring.liquibase.contexts` to `dev`. Tests set `test` in `src/test/resources/config/application.yaml`. The base profile does not load these rows. Change the fixture only together with `RecipeRepositorySearchTest` and `RecipeServiceSearchTest`.
+6. `002-insert-sample-recipes.sql` is the H2 fixture for repository and service tests (recipe ids 1–5, identity restart at 6). Its changeset context is `"dev or test"`, quoted so Liquibase keeps the whole expression. The dev profile sets `spring.liquibase.contexts` to `dev`. Tests set `test` in `src/test/resources/config/application.yaml`. The base profile does not load these rows. Change the fixture only together with `RecipeRepositorySearchTest` and `RecipeServiceTest`.
 
 ## Checklist
 
