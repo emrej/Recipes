@@ -2,13 +2,32 @@
 
 HTTP API for storing and searching recipes. The running process keeps its data in an in-memory H2 database. Liquibase owns the schema. Hibernate starts with `ddl-auto: validate` and fails startup when the entity and the changelog disagree.
 
-The base configuration is the production-safe default. The `dev` profile loosens actuator exposure, turns on the H2 console, and loads sample rows. The `prod` profile keeps that actuator exposure and adds ECS console logs.
+The base configuration is the production-safe default. The `dev` profile turns on the H2 console, and loads sample rows. The `prod` profile adds ECS console logs.
+
+## How to run
+`gradlew.bat clean build`
+`java -jar build\libs\Recipes-0.0.1-SNAPSHOT.jar`
+or Run with Dev profile (with 5 sample recipes and H2 console)
+`java -jar build\libs\Recipes-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev`
+
+http://localhost:8080/swagger-ui/index.html
+
+http://localhost:8080/api/recipes
+
+See also `Docker` section below
 
 ## Architecture
 
-`spring.jpa.open-in-view` is false. A read loads `ingredients` inside the transaction through `@EntityGraph` on `findById` and `findAll(Specification, Pageable)`, then the service copies the list with `List.copyOf`. The copied list is detached from the persistence context.
+#Highlights
 
-There is no authentication. Any caller who can reach the process can read and change every recipe.
+- H2 in memory database: Chosen for fast, zero-setup execution and isolated testing. Leveraging JPA/Hibernate ensures database agnosticism, allowing a seamless transition to PostgreSQL or MySQL purely through configuration changes.
+- Full-Text Search & Scalability Trade-off:
+  For instruction text search, a case-insensitive SQL LIKE query via JPA Specifications was chosen to keep the application truly standalone and transactional with a single data store. While LIKE '%term%' triggers a full table scan and does not scale for large datasets, it is sufficient for the expected catalog size. In a high-volume production environment, this query layer can be evolved to PostgreSQL Full-Text Search (tsvector + GIN index) or offloaded to Elasticsearch/OpenSearch via an asynchronous event-driven pipeline (e.g., Transactional Outbox + Kafka).
+- Authentication and user-specific ownership were intentionally omitted as they were not part of the explicit requirements. The API is designed as a single-tenant recipe catalog, though user isolation can be added in the future via Spring Security and a user_id foreign key on the Recipe entity.
+- OneToMany relationship chosen between Recipes and Ingredients (instead of ManyToMany) because there is not an ingredient catalog and it's free format entry from the user (not normalized or rooted). Ingredients to Recipes relation would not work well and would be over-engineering with the current requirements and setup. 
+- `spring.jpa.open-in-view` is false. A read loads `ingredients` inside the transaction through `@EntityGraph` on `findById` and `findAll(Specification, Pageable)`, then the service copies the list with `List.copyOf`. The copied list is detached from the persistence context.
+- NumberOfServings returns recipes that serve at least this many people. (Search for 2 then recipes having servings more than 2 will return)
+- Ingredient search works with Equality (case insensitive) not Starts with. Because otherwise a search with Chi would retrieve e.g. Chicken, Chili, Chickpea and that would not be so efficient.    
 
 ## API
 
@@ -147,3 +166,19 @@ These outcomes are the current contract. They follow from the decisions above or
 - The request body has no version field. A 409 surfaces only when two transactions overlap. A request that starts after the previous one has committed overwrites the row.
 - Restarting the process drops every recipe, because H2 is in-memory. The next dev startup inserts the five sample recipes again. A base or prod startup comes up empty.
 - Every caller who can reach the process can read and change every recipe.
+
+## H2 Console (Dev profile)
+http://localhost:8080/h2-console/
+jdbc:h2:mem:recipes
+username: sa
+password:
+
+## Swagger UI - OpenAPI
+http://localhost:8080/swagger-ui/index.html
+
+## Actuator
+http://localhost:8080/actuator/info
+http://localhost:8080/actuator/prometheus
+http://localhost:8080/actuator/health/liveness
+http://localhost:8080/actuator/health/readiness
+http://localhost:8080/actuator/metrics/recipe.search (Endpoint needs to be called at least once before)
