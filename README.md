@@ -100,6 +100,44 @@ Base actuator exposure is `health`, `info`, and `prometheus`. Health details sta
 
 Tracing is sampled at `0.1` in the base and prod profiles, and at `1.0` in dev. Log correlation uses the MDC keys `trace.id` and `span.id`. Prod writes console logs as ECS with `service.environment` `production`.
 
+## Docker
+
+`docker build` compiles the boot jar on Eclipse Temurin 26 JDK, extracts the Spring Boot layers, and copies them onto an Eclipse Temurin 26 JRE image. The process listens on port 8080 and runs as the non-root user `recipes`. Readiness is `GET /actuator/health/readiness`.
+
+No Spring profile is set, so the container matches a base startup: in-memory H2 and actuator limited to `health`, `info`, and `prometheus`.
+
+```bash
+docker build -t recipes .
+docker run --rm -p 8080:8080 recipes
+```
+
+`SPRING_PROFILES_ACTIVE=dev` turns on the dev profile. `prod` adds ECS console logs.
+
+```bash
+docker run --rm -p 8080:8080 -e SPRING_PROFILES_ACTIVE=dev recipes
+```
+
+The dev H2 console is at `/h2-console` with the JDBC URL `jdbc:h2:mem:recipes`, user `sa`, and an empty password. It sets `spring.h2.console.settings.web-allow-others`, because H2 otherwise serves the console to loopback callers only and a published port makes the browser arrive as the bridge gateway address. The console stays off in the base and prod profiles.
+
+`compose.yaml` builds the same image and publishes port 8080. `SPRING_PROFILES_ACTIVE` passes through from the shell, and the container starts on the base configuration when the shell does not set it.
+
+```bash
+docker compose up --build
+```
+
+```bash
+SPRING_PROFILES_ACTIVE=dev docker compose up --build
+```
+
+On PowerShell:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "dev"
+docker compose up --build
+```
+
+Stopping the container drops the in-memory database.
+
 ## Accepted behavior
 
 These outcomes are the current contract. They follow from the decisions above or from the framework behavior this service leaves in place.

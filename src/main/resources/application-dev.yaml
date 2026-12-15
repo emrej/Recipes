@@ -2,6 +2,10 @@ spring:
   h2:
     console:
       enabled: true
+      settings:
+        # H2 serves the console to loopback callers only. In a container the browser arrives as the
+        # bridge gateway address, so the console refuses the request without this.
+        web-allow-others: true
   liquibase:
     contexts:
       - dev
