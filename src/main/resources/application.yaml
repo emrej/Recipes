@@ -19,6 +19,8 @@ spring:
     show-sql: false
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+    contexts:
+      - prod
 
 management:
   endpoints:
